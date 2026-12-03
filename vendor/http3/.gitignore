@@ -1,0 +1,27 @@
+# Cargo
+debug/
+target/
+
+# rustfmt
+**/*.rs.bk
+
+# IDE
+.idea
+.vscode
+
+# macOS
+.DS_Store
+._*
+
+# Example Certificates
+localhost-key.pem
+localhost.crt
+localhost.key
+localhost.pem
+DATA.md
+AGENTS.md
+.agents/
+
+# Generated FFI bindings live in OUT_DIR.
+interop/crates/nghttp3-sys/src/bindings.rs
+interop/crates/ngtcp2-sys/src/bindings.rs

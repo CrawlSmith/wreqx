@@ -1,0 +1,38 @@
+# === 本地编译产出物与缓存（本地保留，不提交到 Git） ===
+/target/
+**/target/
+/dist/
+/build/
+*.whl
+*.pyd
+*.so
+*.dll
+*.dylib
+*.exe
+*.pdb
+
+# === Python 虚拟环境与运行缓存 ===
+.venv/
+**/.venv/
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# === 上游体积较大但编译不需要的历史测试/压测数据 ===
+/vendor/http2/fixtures/
+/wreq-python/bench/data/
+
+# === 编辑器与系统临时文件 ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp

@@ -1,0 +1,7 @@
+target = "https://www.rfc-editor.org/rfc/rfc9114#section-9"
+
+[[TODO]]
+quote = '''
+Implementations MUST ignore unknown or unsupported values in all
+extensible protocol elements.
+'''
