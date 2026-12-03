@@ -26,7 +26,8 @@
       "local_changes": [
         "Cargo.toml: 将 [patch.crates-io] 全部改为本地相对路径",
         "src/emulate/profile/chrome/http2.rs: 为 Chrome 档案默认开启 chromium_request_priority(true)",
-        "src/emulate/h1_downgrade.rs & src/emulate/profile.rs: http2=false 时同步将 TLS ALPN 收窄为 http/1.1、移除 ALPS 并将连接池/TLS Session 分组隔离至 <group>:h1"
+        "src/emulate/h1_downgrade.rs & src/emulate/profile.rs: http2=false 时同步将 TLS ALPN 收窄为 http/1.1、移除 ALPS 并将连接池/TLS Session 分组隔离至 <group>:h1",
+        "src/emulate/profile/chrome_wreqx.rs & src/emulate.rs & src/emulate/profile.rs: 补全 Chrome155/156/158/159 档案，为 Chrome154-159 默认启用 server_padding(0) 扩展 4832 并修正 154 accept-language 顺序，新增 session_id 会话级 TLS/连接池隔离与 server_padding 显式开关"
       ]
     },
     "wreq-python": {
@@ -40,7 +41,7 @@
         "src/tls.rs & python/wreqx/tls.py: 对齐最新 wreq TLS API，导出 Tls13Cipher、EchGrease、tls13_cipher_list、ech_grease、server_padding，并保留 enable_ech_grease 兼容映射",
         "src/http2.rs & python/wreqx/http2.py: 对齐最新 netty/http2 API，导出 HeadersPriority（root/declared/chain）、headers_priority、chromium_request_priority，并保留 headers_stream_dependency 兼容映射",
         "src/cookie.rs & python/wreqx/cookie.py: 导出 RFC 6265 作用域匹配方法 Jar.matches(url)",
-        "src/emulate.rs & python/wreqx/emulation.py: 同步新增 Profile.Chrome157 / Emulation.Chrome157 并更新 http2=False 文档",
+        "src/emulate.rs & python/wreqx/emulation.py: 同步补全 Profile.Chrome155/156/157/158/159，新增 Emulation(session_id=..., server_padding=...) 并更新 http2=False 文档",
         "src/lib.rs: 注册 Tls13Cipher、EchGrease、HeadersPriority 到对应 Python 子模块",
         "tests/wreqx_enhancements_test.py: 新增 4 项底层增强的真实环回 TLS/H1/H2 与 Cookie 端到端验收测试"
       ]
