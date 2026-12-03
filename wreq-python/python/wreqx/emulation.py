@@ -71,7 +71,11 @@ class Profile(Enum):
     Chrome152 = auto()
     Chrome153 = auto()
     Chrome154 = auto()
+    Chrome155 = auto()
+    Chrome156 = auto()
     Chrome157 = auto()
+    Chrome158 = auto()
+    Chrome159 = auto()
 
     # Microsoft Edge versions
     Edge101 = auto()
@@ -251,7 +255,11 @@ class Emulation:
     Chrome152: ClassVar[Profile] = Profile.Chrome152
     Chrome153: ClassVar[Profile] = Profile.Chrome153
     Chrome154: ClassVar[Profile] = Profile.Chrome154
+    Chrome155: ClassVar[Profile] = Profile.Chrome155
+    Chrome156: ClassVar[Profile] = Profile.Chrome156
     Chrome157: ClassVar[Profile] = Profile.Chrome157
+    Chrome158: ClassVar[Profile] = Profile.Chrome158
+    Chrome159: ClassVar[Profile] = Profile.Chrome159
 
     # Microsoft Edge versions
     Edge101: ClassVar[Profile] = Profile.Edge101
@@ -362,30 +370,19 @@ class Emulation:
         platform: Platform = Platform.MacOS,
         http2: bool = True,
         headers: bool = True,
+        session_id: str | None = None,
+        server_padding: bool | None = None,
     ) -> None:
         """
-        Create a new emulation configuration.
+        创建浏览器/客户端指纹仿真配置。
 
         Args:
-            profile: The browser or HTTP client profile to use.
-            platform: The platform used for the profile's headers and user agent.
+            profile: 目标浏览器或客户端档案（支持 Chrome154 - Chrome159 全系列）。
+            platform: 目标操作系统平台（影响 User-Agent 与 Sec-CH-UA-Platform）。
             http2: 是否启用 HTTP/2；设为 `False` 时同步将 TLS ALPN 收窄为 `http/1.1`、移除 ALPS 并隔离连接池分组。
-            headers: Whether to apply the profile's header preset.
-
-        Returns:
-            A configured Emulation instance
-
-        Example:
-            ```python
-            # Chrome on Windows without the profile's HTTP/2 settings
-            from wreqx.emulation import Emulation, Platform, Profile
-            option = Emulation(
-                profile=Profile.Chrome137,
-                platform=Platform.Windows,
-                http2=False,
-                headers=True
-            )
-            ```
+            headers: 是否注入该档案的默认导航请求头。
+            session_id: 可选会话标识；同一 `session_id` 锁定固定连接池/TLS 会话分组与合法 Chrome TLS 队列，不同 `session_id` 隔离并确定性分桶。
+            server_padding: 可选覆盖 TLS 1.3 `server_padding (4832)` 扩展（`True` 强制发送 `0000` 18 扩展，`False` 强制关闭 17 扩展，`None` 按档案默认或 `session_id` 队列决定）。
         """
         ...
 

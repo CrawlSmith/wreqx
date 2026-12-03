@@ -1,6 +1,7 @@
 //! Emulation for different browsers.
 
 pub mod chrome;
+pub mod chrome_wreqx;
 pub mod firefox;
 pub mod okhttp;
 pub mod opera;
@@ -28,10 +29,12 @@ use super::{
 
 fn build_standard_emulation(
     group: &'static str,
-    tls_options: TlsOptions,
+    mut tls_options: TlsOptions,
     http2_options: Option<Http2Options>,
-    default_headers: Option<HeaderMap>,
+    mut default_headers: Option<HeaderMap>,
 ) -> wreq::Emulation {
+    // 为 Chrome 154 - 159 应用真机对齐补丁（server_padding=0 与 154 accept-language 顺序）
+    chrome_wreqx::apply_chrome_154_159_profile_patch(group, &mut tls_options, &mut default_headers);
     // 当 http2=false 时同步将 TLS ALPN 收窄为 http/1.1、移除 ALPS 并隔离连接池分组
     let (group, tls_options) =
         super::h1_downgrade::resolve_transport_scope(group, tls_options, http2_options.is_some());

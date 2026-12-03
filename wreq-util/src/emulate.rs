@@ -4,7 +4,7 @@ pub mod compress;
 mod h1_downgrade;
 pub mod profile;
 
-use profile::{chrome::*, firefox::*, okhttp::*, opera::*, safari::*};
+use profile::{chrome::*, chrome_wreqx::*, firefox::*, okhttp::*, opera::*, safari::*};
 #[cfg(feature = "emulation-serde")]
 use serde::{Deserialize, Serialize};
 use typed_builder::TypedBuilder;
@@ -66,7 +66,11 @@ define_enum!(
     Chrome152 => ("chrome_152", v152::emulation),
     Chrome153 => ("chrome_153", v153::emulation),
     Chrome154 => ("chrome_154", v154::emulation),
+    Chrome155 => ("chrome_155", v155::emulation),
+    Chrome156 => ("chrome_156", v156::emulation),
     Chrome157 => ("chrome_157", v157::emulation),
+    Chrome158 => ("chrome_158", v158::emulation),
+    Chrome159 => ("chrome_159", v159::emulation),
 
     // Edge versions
     Edge101 => ("edge_101", edge101::emulation),
@@ -242,6 +246,14 @@ pub struct Emulation {
     /// Whether to include default headers.
     #[builder(default = true)]
     headers: bool,
+
+    /// 可选会话标识：同一 `session_id` 锁定相同的连接池分组与合法 Chrome TLS 队列，不同 `session_id` 隔离并分桶。
+    #[builder(default, setter(strip_option(fallback = session_id_opt), into))]
+    session_id: Option<String>,
+
+    /// 可选覆盖 TLS 1.3 `server_padding (4832)` 扩展开关（`Some(true)` 强制发送 `0000`，`Some(false)` 关闭）。
+    #[builder(default, setter(strip_option(fallback = server_padding_opt)))]
+    server_padding: Option<bool>,
 }
 
 impl Emulation {
@@ -378,6 +390,17 @@ impl Emulation {
 impl wreq::IntoEmulation for Emulation {
     #[inline]
     fn into_emulation(self) -> wreq::Emulation {
-        self.profile.match_emulation(self)
+        let profile = self.profile;
+        let http2 = self.http2;
+        let session_id = self.session_id.clone();
+        let server_padding = self.server_padding;
+        let emulation = profile.match_emulation(self);
+        profile::chrome_wreqx::apply_session_scope(
+            profile,
+            http2,
+            session_id.as_deref(),
+            server_padding,
+            emulation,
+        )
     }
 }

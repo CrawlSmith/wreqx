@@ -766,3 +766,56 @@ def test_blocking_client_sync_roundtrip_h2_and_h1(tmp_path: Path) -> None:
         loop.call_soon_threadsafe(stop_ev.set)
         thread.join(timeout=5.0)
 
+
+@pytest.mark.asyncio
+async def test_chrome_154_to_159_server_padding_and_session_isolation(tmp_path: Path) -> None:
+    """
+    验证 Chrome154 - Chrome159 全部档案均已补齐、默认携带扩展 4832 (server_padding)，
+    并验证同一 session_id 复用连接且 TLS 队列不变、不同 session_id 连接池隔离且显式开关生效。
+    """
+    server = LoopbackTlsCaptureServer(tmp_path)
+    await server.start()
+    try:
+        # 1. 逐一验证 Chrome154 - Chrome159 默认 ClientHello 均包含扩展 4832 (0x12e0) 与 51764 (0xca34)
+        for profile in (
+            Profile.Chrome154,
+            Profile.Chrome155,
+            Profile.Chrome156,
+            Profile.Chrome157,
+            Profile.Chrome158,
+            Profile.Chrome159,
+        ):
+            client = wreqx.Client(
+                emulation=Emulation(profile=profile, platform=wreqx.emulation.Platform.Windows),
+                tls_verify=False,
+            )
+            resp = await client.get(f"{server.base_url}/{str(profile).split('.')[-1]}")
+            assert resp.status == 200 and resp.version == Version.HTTP_2
+            await resp.text()
+            exts = server.connections[-1].client_hello.extension_types
+            assert 4832 in exts, f"{profile} 默认必须包含 server_padding 扩展 4832"
+            assert 51764 in exts, f"{profile} 必须包含 trust_anchors 扩展 51764"
+
+        # 2. 验证同一 Client 下不同 session_id 隔离连接池，且 server_padding 显式 True/False 生效
+        shared = wreqx.Client(tls_verify=False)
+        before_conns = len(server.connections)
+        emu_a = Emulation(profile=Profile.Chrome159, session_id="sess-A", server_padding=True)
+        emu_b = Emulation(profile=Profile.Chrome159, session_id="sess-B", server_padding=False)
+
+        r1 = await shared.get(f"{server.base_url}/a1", emulation=emu_a)
+        await r1.text()
+        r2 = await shared.get(f"{server.base_url}/b1", emulation=emu_b)
+        await r2.text()
+        r3 = await shared.get(f"{server.base_url}/a2", emulation=emu_a)
+        await r3.text()
+
+        new_conns = server.connections[before_conns:]
+        assert len(new_conns) == 2, "不同 session_id 必须建立隔离连接，同 session_id 复用连接"
+        assert new_conns[0].request_count == 2
+        assert new_conns[1].request_count == 1
+        assert 4832 in new_conns[0].client_hello.extension_types
+        assert 4832 not in new_conns[1].client_hello.extension_types
+    finally:
+        await server.close()
+
+

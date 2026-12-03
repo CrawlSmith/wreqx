@@ -55,7 +55,11 @@ define_enum!(
     Chrome152,
     Chrome153,
     Chrome154,
+    Chrome155,
+    Chrome156,
     Chrome157,
+    Chrome158,
+    Chrome159,
 
     Edge101,
     Edge122,
@@ -189,14 +193,25 @@ impl Emulation {
         profile = Profile::Chrome100,
         platform = Platform::MacOS,
         http2 = true,
-        headers = true
+        headers = true,
+        session_id = None,
+        server_padding = None
     ))]
-    fn new(profile: Profile, platform: Platform, http2: bool, headers: bool) -> Self {
+    fn new(
+        profile: Profile,
+        platform: Platform,
+        http2: bool,
+        headers: bool,
+        session_id: Option<String>,
+        server_padding: Option<bool>,
+    ) -> Self {
         let emulation = wreq_util::Emulation::builder()
             .profile(profile.into_ffi())
             .platform(platform.into_ffi())
             .http2(http2)
             .headers(headers)
+            .session_id_opt(session_id)
+            .server_padding_opt(server_padding)
             .build();
         Self(emulation)
     }
