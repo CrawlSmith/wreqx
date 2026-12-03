@@ -240,6 +240,16 @@ impl Jar {
         self.0.get_all().map(RawCookie::from).map(Cookie).collect()
     }
 
+    /// 按 RFC 6265 规则返回指定 URL 应发送的全部未过期 Cookie（自动过滤域名、路径、Secure 与过期项）。
+    #[pyo3(signature = (url))]
+    pub fn matches(&self, url: PyBackedStr) -> Vec<Cookie> {
+        self.0
+            .matches(AsRef::<str>::as_ref(&url))
+            .map(RawCookie::from)
+            .map(Cookie)
+            .collect()
+    }
+
     /// Add a cookie to this jar.
     #[pyo3(signature = (cookie, url))]
     pub fn add(&self, cookie: PyCookie, url: PyBackedStr) {

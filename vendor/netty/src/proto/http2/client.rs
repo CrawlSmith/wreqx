@@ -80,6 +80,7 @@ pub(crate) async fn handshake<T, B, E>(
     ping_config: ping::Config,
     mut exec: E,
     timer: Time,
+    chromium_request_priority: bool,
 ) -> Result<ClientTask<B>>
 where
     T: AsyncRead + AsyncWrite + Unpin,
@@ -136,6 +137,7 @@ where
         fut_ctx: None,
         closing: None,
         done: Some(done),
+        chromium_request_priority,
     };
     let task = ConnTask::new(conn, conn_drop_rx, peer.clone(), dispatch);
     exec.execute_h2_future(H2ClientFuture::Task {
@@ -829,6 +831,8 @@ where
     closing: Option<Result<Dispatched>>,
     // `None` once dispatch reported how it ended.
     done: Option<DoneTx>,
+    // 是否开启按 Chromium 请求头自动推导流优先级
+    chromium_request_priority: bool,
 }
 
 // Dispatch never pins its fields, so it is `Unpin` whatever the executor is.
@@ -1285,6 +1289,12 @@ where
                         }));
                         continue;
                     }
+
+                    // 若启用 Chromium 请求级优先级且调用方未显式传 HeadersPriority，则按请求头自动推导
+                    super::chromium_priority::apply_if_enabled(
+                        self.chromium_request_priority,
+                        &mut req,
+                    );
 
                     let (fut, body_tx) = match self.h2_tx.send_request(req, !is_connect && eos) {
                         Ok(ok) => ok,

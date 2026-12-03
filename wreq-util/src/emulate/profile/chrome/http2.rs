@@ -44,6 +44,7 @@ macro_rules! http2_options {
             .headers_priority(headers_priority!())
             .headers_pseudo_order(pseudo_order!())
             .settings_order(settings_order!())
+            .chromium_request_priority(true)
     };
 
     (1) => {

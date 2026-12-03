@@ -1,6 +1,7 @@
 #[macro_use]
 mod macros;
 pub mod compress;
+mod h1_downgrade;
 pub mod profile;
 
 use profile::{chrome::*, firefox::*, okhttp::*, opera::*, safari::*};

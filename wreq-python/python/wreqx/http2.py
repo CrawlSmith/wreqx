@@ -424,6 +424,11 @@ class Params(TypedDict):
     List of PRIORITY frames to send after connection.
     """
 
+    chromium_request_priority: NotRequired[bool]
+    """
+    是否按真实 Chromium 策略，依据请求头（`Priority` / `Sec-Fetch-*`）自动推导单请求流权重。
+    """
+
 
 @final
 class Http2Options:

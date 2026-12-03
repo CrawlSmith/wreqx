@@ -10,7 +10,6 @@ use typed_builder::TypedBuilder;
 #[cfg(feature = "emulation-compression")]
 use wreq::header::ACCEPT_ENCODING;
 use wreq::{
-    Group,
     header::{ACCEPT, ACCEPT_LANGUAGE, HeaderMap, HeaderName, HeaderValue, USER_AGENT},
     http2::{
         HeadersDependency, HeadersPriority, Http2Options, Priorities, Priority, PseudoId,
@@ -33,6 +32,9 @@ fn build_standard_emulation(
     http2_options: Option<Http2Options>,
     default_headers: Option<HeaderMap>,
 ) -> wreq::Emulation {
+    // 当 http2=false 时同步将 TLS ALPN 收窄为 http/1.1、移除 ALPS 并隔离连接池分组
+    let (group, tls_options) =
+        super::h1_downgrade::resolve_transport_scope(group, tls_options, http2_options.is_some());
     let mut builder = wreq::Emulation::builder().tls_options(tls_options);
 
     if let Some(http2_options) = http2_options {
@@ -43,7 +45,7 @@ fn build_standard_emulation(
         builder = builder.headers(headers);
     }
 
-    builder.build(Group::new(group))
+    builder.build(group)
 }
 
 /// TLS 1.3 suites in the order BoringSSL picks when AES hardware is present.

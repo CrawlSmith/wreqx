@@ -1,5 +1,6 @@
 //! HTTP/2 protocol implementation and utilities.
 
+pub(crate) mod chromium_priority;
 pub(crate) mod client;
 pub(crate) mod ping;
 pub(crate) mod upgrade;
@@ -418,6 +419,9 @@ pub struct Http2Options {
 
     /// The list of PRIORITY frames to be sent after connection establishment.
     pub priorities: Option<Priorities>,
+
+    /// 是否按真实 Chromium 规则根据请求头（`Priority` / `Sec-Fetch-*`）自动推导单请求流优先级。
+    pub chromium_request_priority: bool,
 }
 
 impl Http2OptionsBuilder {
@@ -913,6 +917,13 @@ impl Http2OptionsBuilder {
         self
     }
 
+    /// 设置是否按真实 Chromium 规则为每次请求自动推导 `HEADERS` 帧流优先级（默认 `false`）。
+    #[inline]
+    pub fn chromium_request_priority(mut self, enabled: bool) -> Self {
+        self.opts.chromium_request_priority = enabled;
+        self
+    }
+
     /// Builds the `Http2Options` instance.
     #[inline]
     pub fn build(self) -> Http2Options {
@@ -972,6 +983,7 @@ impl Default for Http2Options {
             headers_pseudo_order: None,
             headers_priority: None,
             priorities: None,
+            chromium_request_priority: false,
         }
     }
 }

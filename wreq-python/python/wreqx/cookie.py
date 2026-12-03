@@ -136,6 +136,19 @@ class Jar:
         """
         ...
 
+    def matches(self, url: str) -> Sequence[Cookie]:
+        """
+        按 RFC 6265 规则返回指定 URL 实际生效的全部未过期 Cookie。
+
+        自动执行域名/host-only 匹配、路径前缀边界检查、`Secure` 协议校验与过期过滤，
+        同时保留原有顺序及 `http_only` 属性（若需还原浏览器 `document.cookie`，可按
+        `not cookie.http_only` 过滤）。
+
+        Args:
+            url: 用于作用域匹配的完整 HTTP/HTTPS URL。
+        """
+        ...
+
     def add(self, cookie: Cookie | str, url: str) -> None:
         r"""
         Insert a cookie into the jar, scoped to the given URL.

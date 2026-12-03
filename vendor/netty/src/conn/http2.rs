@@ -385,9 +385,16 @@ where
         );
 
         let (tx, rx) = dispatch::channel();
-        let h2 =
-            proto::http2::client::handshake(io, rx, builder, ping_config, self.exec, self.timer)
-                .await?;
+        let h2 = proto::http2::client::handshake(
+            io,
+            rx,
+            builder,
+            ping_config,
+            self.exec,
+            self.timer,
+            self.opts.chromium_request_priority,
+        )
+        .await?;
         Ok((
             SendRequest {
                 dispatch: tx.unbound(),

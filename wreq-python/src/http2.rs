@@ -203,6 +203,9 @@ struct Builder {
 
     /// The list of PRIORITY frames to be sent after connection establishment.
     priorities: Option<Priorities>,
+
+    /// 是否按真实 Chromium 规则根据请求头自动推导单请求 HTTP/2 流优先级。
+    chromium_request_priority: Option<bool>,
 }
 
 /// HTTP/2 options for streams, flow control, frame limits and headers.
@@ -481,6 +484,12 @@ impl Http2Options {
                     settings_order
                 );
                 apply_option!(set_if_some_inner, builder, params.priorities, priorities);
+                apply_option!(
+                    set_if_some,
+                    builder,
+                    params.chromium_request_priority,
+                    chromium_request_priority
+                );
                 apply_option!(
                     set_if_some,
                     builder,

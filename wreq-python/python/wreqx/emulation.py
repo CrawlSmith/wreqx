@@ -369,7 +369,7 @@ class Emulation:
         Args:
             profile: The browser or HTTP client profile to use.
             platform: The platform used for the profile's headers and user agent.
-            http2: Whether to apply the profile's HTTP/2 settings. False does not disable HTTP/2.
+            http2: 是否启用 HTTP/2；设为 `False` 时同步将 TLS ALPN 收窄为 `http/1.1`、移除 ALPS 并隔离连接池分组。
             headers: Whether to apply the profile's header preset.
 
         Returns:
