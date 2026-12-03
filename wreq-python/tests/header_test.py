@@ -1,5 +1,5 @@
 import pytest
-from wreq.header import OrigHeaderMap, HeaderMap
+from wreqx.header import OrigHeaderMap, HeaderMap
 
 
 @pytest.mark.flaky(reruns=3, reruns_delay=2)

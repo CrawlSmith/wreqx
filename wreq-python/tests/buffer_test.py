@@ -7,9 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-import wreq
-from wreq import Message, Multipart, Part, Version, blocking
-from wreq.header import HeaderMap, OrigHeaderMap
+import wreqx
+from wreqx import Message, Multipart, Part, Version, blocking
+from wreqx.header import HeaderMap, OrigHeaderMap
 
 
 def assert_readonly_view(view, expected):
@@ -188,7 +188,7 @@ def buffer_http_server():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("blocking_api", [False, True])
 async def test_response_and_stream_views(buffer_http_server, blocking_api):
-    client_type = blocking.Client if blocking_api else wreq.Client
+    client_type = blocking.Client if blocking_api else wreqx.Client
     client = client_type(no_proxy=True, timeout=datetime.timedelta(seconds=3))
 
     async def call(method, *args, **kwargs):

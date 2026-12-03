@@ -14,7 +14,7 @@ import sys
 import time
 from types import FunctionType
 
-import wreq
+import wreqx
 
 listener = socket.socket()
 listener.bind(("127.0.0.1", 0))
@@ -45,7 +45,7 @@ async def chunks():
 # Do not let the suspended generator retain this module's teardown sentinel.
 chunks = FunctionType(chunks.__code__, {})
 loop = asyncio.new_event_loop()
-client = wreq.Client(proxies=[])
+client = wreqx.Client(proxies=[])
 upload = sys.argv[1] == "upload"
 task = loop.create_task(
     client.post(url, body=chunks()) if upload else client.get(url)
@@ -93,7 +93,7 @@ def test_unconsumed_upload_cleanup():
     script = """
 import asyncio
 import gc
-import wreq
+import wreqx
 
 async def main(retain, first, second, expected):
     produced = []
@@ -113,7 +113,7 @@ async def main(retain, first, second, expected):
             print("generator closed", flush=True)
 
     # A part retains the body without polling its Rust stream.
-    part = wreq.Part(name="file", value=chunks())
+    part = wreqx.Part(name="file", value=chunks())
     try:
         await asyncio.wait_for(full.wait(), 5)
         await asyncio.sleep(0.05)

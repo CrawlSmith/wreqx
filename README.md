@@ -71,7 +71,7 @@ cargo check --manifest-path .\vendor\netty\Cargo.toml --features full
 maturin build --profile dev --manifest-path .\wreq-python\Cargo.toml --out .\target\wheels
 
 # 5. 在隔离虚拟环境中安装并测试
-.\target\smoke-venv\Scripts\python.exe -m pip install --no-deps --force-reinstall .\target\wheels\wreq-0.13.0-cp311-abi3-win_amd64.whl
+.\target\smoke-venv\Scripts\python.exe -m pip install --no-deps --force-reinstall .\target\wheels\wreqx-0.13.0-cp311-abi3-win_amd64.whl
 ```
 
 > 说明：本机 CMake 4.x 在 Visual Studio 生成器下启用 `ASM_NASM` 时缺少 `CMAKE_ASM_NASM_COMPILE_OPTIONS_MSVC_RUNTIME_LIBRARY_*` 定义，已在 [`vendor/btls/btls-sys/build/main.rs`](vendor/btls/btls-sys/build/main.rs) 中自动补齐，无需额外环境变量即可直接构建。

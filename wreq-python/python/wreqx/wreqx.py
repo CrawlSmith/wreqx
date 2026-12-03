@@ -299,11 +299,11 @@ class Streamer:
     ```python
     import asyncio
     import sys
-    import wreq
-    from wreq import Method, Emulation, HeaderMap
+    import wreqx
+    from wreqx import Method, Emulation, HeaderMap
 
     async def main():
-        async with wreq.get("https://example.com/stream-with-trailers") as resp:
+        async with wreqx.get("https://example.com/stream-with-trailers") as resp:
             async with resp.stream() as streamer:
                 async for chunk in streamer:
                     if isinstance(chunk, memoryview):
@@ -348,10 +348,10 @@ class Response:
 
     ```python
     import asyncio
-    import wreq
+    import wreqx
 
     async def main():
-        async with wreq.get("https://www.rust-lang.org") as response:
+        async with wreqx.get("https://www.rust-lang.org") as response:
             print("Status Code: ", response.status)
             print("Version: ", response.version)
             print("Response URL: ", response.url)
@@ -1190,10 +1190,10 @@ class Client:
         ```python
         from datetime import timedelta
         import asyncio
-        import wreq
+        import wreqx
 
         async def main():
-            client = wreq.Client(
+            client = wreqx.Client(
                 user_agent="Mozilla/5.0",
                 timeout=timedelta(seconds=10),
             )
@@ -1214,10 +1214,10 @@ class Client:
 
         ```python
         import asyncio
-        import wreq
+        import wreqx
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
 
             async with client.get('https://httpbin.io/get') as response:
                 print(await response.text())
@@ -1241,12 +1241,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.request(Method.GET, "https://httpbin.io/anything") as response:
                 print(await response.text())
 
@@ -1266,13 +1266,13 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.websocket("wss://echo.websocket.org") as ws:
-                await ws.send(wreq.Message.from_text("Hello, WebSocket!"))
+                await ws.send(wreqx.Message.from_text("Hello, WebSocket!"))
                 message = await ws.recv()
                 print("Received:", message.data)
                 await ws.close()
@@ -1293,12 +1293,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.trace("https://httpbin.io/anything") as response:
                 print(await response.text())
 
@@ -1318,12 +1318,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.options("https://httpbin.io/anything") as response:
                 print(await response.text())
 
@@ -1343,12 +1343,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.patch("https://httpbin.io/anything", json={"key": "value"}) as response:
                 print(await response.text())
 
@@ -1368,12 +1368,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.delete("https://httpbin.io/anything") as response:
                 print(await response.text())
 
@@ -1393,12 +1393,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.put("https://httpbin.io/anything", json={"key": "value"}) as response:
                 print(await response.text())
 
@@ -1418,12 +1418,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.post("https://httpbin.io/anything", json={"key": "value"}) as response:
                 print(await response.text())
 
@@ -1443,12 +1443,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.head("https://httpbin.io/anything") as response:
                 print(response.status)
 
@@ -1468,12 +1468,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
         import asyncio
-        from wreq import Method
+        from wreqx import Method
 
         async def main():
-            client = wreq.Client()
+            client = wreqx.Client()
             async with client.get("https://httpbin.io/anything") as response:
                 print(await response.text())
 
@@ -1499,11 +1499,11 @@ def delete(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.delete("https://httpbin.io/anything") as response:
+        async with wreqx.delete("https://httpbin.io/anything") as response:
             body = await response.text()
             print(body)
 
@@ -1523,11 +1523,11 @@ def get(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.get("https://httpbin.io/anything") as response:
+        async with wreqx.get("https://httpbin.io/anything") as response:
             body = await response.text()
             print(body)
 
@@ -1547,11 +1547,11 @@ def head(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.head("https://httpbin.io/anything") as response:
+        async with wreqx.head("https://httpbin.io/anything") as response:
             print(response.status)
 
     asyncio.run(run())
@@ -1570,11 +1570,11 @@ def options(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.options("https://httpbin.io/anything") as response:
+        async with wreqx.options("https://httpbin.io/anything") as response:
             print(response.status)
 
     asyncio.run(run())
@@ -1593,11 +1593,11 @@ def patch(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.patch("https://httpbin.io/anything") as response:
+        async with wreqx.patch("https://httpbin.io/anything") as response:
             body = await response.text()
             print(body)
 
@@ -1617,11 +1617,11 @@ def post(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.post("https://httpbin.io/anything") as response:
+        async with wreqx.post("https://httpbin.io/anything") as response:
             body = await response.text()
             print(body)
 
@@ -1641,11 +1641,11 @@ def put(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.put("https://httpbin.io/anything") as response:
+        async with wreqx.put("https://httpbin.io/anything") as response:
             body = await response.text()
             print(body)
 
@@ -1672,12 +1672,12 @@ def request(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
-    from wreq import Method
+    from wreqx import Method
 
     async def run():
-        async with wreq.request(Method.GET, "https://www.rust-lang.org") as response:
+        async with wreqx.request(Method.GET, "https://www.rust-lang.org") as response:
             body = await response.text()
             print(body)
 
@@ -1697,11 +1697,11 @@ def trace(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
 
     async def run():
-        async with wreq.trace("https://httpbin.io/anything") as response:
+        async with wreqx.trace("https://httpbin.io/anything") as response:
             print(response.status)
 
     asyncio.run(run())
@@ -1720,12 +1720,12 @@ def websocket(
     # Examples
 
     ```python
-    import wreq
+    import wreqx
     import asyncio
-    from wreq import Message
+    from wreqx import Message
 
     async def run():
-        async with wreq.websocket("wss://echo.websocket.org") as ws:
+        async with wreqx.websocket("wss://echo.websocket.org") as ws:
             await ws.send(Message.from_text("Hello, World!"))
             message = await ws.recv()
             print("Received:", message.data)

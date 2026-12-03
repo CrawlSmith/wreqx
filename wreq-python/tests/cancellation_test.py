@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-import wreq
+import wreqx
 
 
 class Cancellation(asyncio.CancelledError):
@@ -26,7 +26,7 @@ def test_legacy_coroutine_throw():
         return False
 
     def invoke(*args, **kwargs):
-        coroutine = wreq.get("")
+        coroutine = wreqx.get("")
         try:
             coroutine.throw(*args, **kwargs)
         except BaseException as error:
@@ -126,7 +126,7 @@ def test_legacy_coroutine_throw():
     assert type(invoke(NotRaisable)) is TypeError
     assert not constructed
 
-    coroutine = wreq.get("")
+    coroutine = wreqx.get("")
 
     class ChecksCoroutine(type):
         def __subclasscheck__(cls, subclass):
@@ -204,7 +204,7 @@ def throw_cancellation(coroutine):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("operation", ["request", "request_error", "stream"])
 async def test_cancellation_after_rust_completion(operation):
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         response = None
         if operation.startswith("request"):
             coroutine = client.get(url)
@@ -249,7 +249,7 @@ async def test_cancellation_after_rust_completion(operation):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("action", ["cancel", "close_coroutine"])
 async def test_pending_request_cancellation(action):
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         coroutine = client.get(url)
         if action == "close_coroutine":
             coroutine.send(None)
@@ -274,7 +274,7 @@ async def test_pending_request_cancellation(action):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("action", ["cancel", "close_coroutine"])
 async def test_pending_stream_cancellation(action):
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.get(url))
         _, writer = await asyncio.wait_for(connections.get(), 5)
         writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n")
@@ -309,7 +309,7 @@ async def test_pending_stream_cancellation(action):
 
 @pytest.mark.asyncio
 async def test_stream_coroutine_iteration():
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.get(url))
         _, writer = await asyncio.wait_for(connections.get(), 5)
         writer.write(
@@ -340,7 +340,7 @@ async def test_stream_coroutine_iteration():
             async with asyncio.timeout(5):
                 frames = [frame async for frame in stream]
             assert len(frames) == 1
-            assert isinstance(frames[0], wreq.HeaderMap)
+            assert isinstance(frames[0], wreqx.HeaderMap)
             assert frames[0]["x-check"] == b"done"
             with pytest.raises(StopAsyncIteration):
                 await stream.__anext__()

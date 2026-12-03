@@ -1,6 +1,6 @@
 from typing import Mapping, NotRequired, TypedDict, Unpack, final
 
-from wreq.header import HeaderMap
+from wreqx.header import HeaderMap
 
 __all__ = ["Proxy"]
 
@@ -41,9 +41,9 @@ class Proxy:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
 
-        proxy = wreq.Proxy.http("http://proxy.example.com")
+        proxy = wreqx.Proxy.http("http://proxy.example.com")
         ```
         """
         ...
@@ -58,9 +58,9 @@ class Proxy:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
 
-        proxy = wreq.Proxy.https("https://proxy.example.com")
+        proxy = wreqx.Proxy.https("https://proxy.example.com")
         ```
         """
         ...
@@ -75,9 +75,9 @@ class Proxy:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
 
-        proxy = wreq.Proxy.all("https://proxy.example.com")
+        proxy = wreqx.Proxy.all("https://proxy.example.com")
         ```
         """
         ...
@@ -92,9 +92,9 @@ class Proxy:
         # Examples
 
         ```python
-        import wreq
+        import wreqx
 
-        proxy = wreq.Proxy.unix("/var/run/docker.sock")
+        proxy = wreqx.Proxy.unix("/var/run/docker.sock")
         ```
         """
         ...

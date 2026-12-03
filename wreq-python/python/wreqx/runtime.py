@@ -20,7 +20,7 @@ class Scheduler(Enum):
     share it, and nothing runs between calls.
 
     Best with a client and runtime per thread; only blocking clients can use it.
-    Upload iterators run on whichever thread drives it: blocking wreq calls from
+    Upload iterators run on whichever thread drives it: blocking wreqx calls from
     them raise RuntimeError, and one that waits for another call on this runtime
     never returns.
     """
@@ -48,7 +48,7 @@ class Runtime:
 
         workers defaults to available CPU parallelism, or 1 if unavailable, and
         must be None with CURRENT_THREAD.
-        thread_name defaults to the package name, "wreq-python".
+        thread_name defaults to the package name, "wreqx-python".
         Thread names cannot contain NUL characters.
         Blocking-pool settings apply to each worker runtime with PER_WORKER.
         None preserves Tokio's blocking-pool defaults.

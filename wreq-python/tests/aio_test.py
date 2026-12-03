@@ -6,7 +6,7 @@ import time
 import weakref
 
 import pytest
-import wreq
+import wreqx
 
 
 class NoReaderLoop(asyncio.SelectorEventLoop):
@@ -78,7 +78,7 @@ async def exchange():
     server = await asyncio.start_server(serve, "127.0.0.1", 0, backlog=512)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
 
             async def fetch(i):
                 async with client.get(f"{url}/{i}") as response:
@@ -147,7 +147,7 @@ def test_closed_loop_releases_pending_requests(new_loop, woken):
     # The listener accepts connections into its backlog and answers only when woken.
     with socket.create_server(("127.0.0.1", 0)) as server:
         url = f"http://127.0.0.1:{server.getsockname()[1]}/"
-        client = wreq.Client(proxies=[])
+        client = wreqx.Client(proxies=[])
         loop = new_loop()
         task = loop.create_task(client.get(url))
         loop.run_until_complete(asyncio.sleep(0.2))
@@ -187,42 +187,42 @@ async def test_request_coroutine_enters_its_result():
     server = await asyncio.start_server(serve, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             # Entering awaits the request; exiting releases the response body.
             async with client.get(url) as response:
-                assert isinstance(response, wreq.Response)
+                assert isinstance(response, wreqx.Response)
                 assert await response.text() == "ok"
             with pytest.raises(RuntimeError, match="consumed"):
                 await response.text()
 
             # Entering also awaits the response's own `__aenter__`, as `async with await` does.
             entered = []
-            original = wreq.Response.__aenter__
+            original = wreqx.Response.__aenter__
 
             async def aenter(self):
                 await asyncio.sleep(0.01)
                 entered.append(self)
                 return "entered"
 
-            wreq.Response.__aenter__ = aenter
+            wreqx.Response.__aenter__ = aenter
             try:
                 async with client.get(url) as value:
                     assert value == "entered"
             finally:
-                wreq.Response.__aenter__ = original
+                wreqx.Response.__aenter__ = original
             assert len(entered) == 1
             with pytest.raises(RuntimeError, match="consumed"):
                 await entered[0].text()
 
             # The response exits even when the block fails.
             with pytest.raises(KeyError):
-                async with wreq.get(url) as response:
+                async with wreqx.get(url) as response:
                     raise KeyError
             with pytest.raises(RuntimeError, match="consumed"):
                 await response.text()
 
             # A request failure propagates from entering, before any exit.
-            with pytest.raises(wreq.exceptions.BuilderError):
+            with pytest.raises(wreqx.exceptions.BuilderError):
                 async with client.get("http://"):
                     pass
 
@@ -269,9 +269,9 @@ async def test_entering_rejects_a_second_driver():
 
     server = await asyncio.start_server(serve, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-    original = wreq.Response.__aenter__
+    original = wreqx.Response.__aenter__
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             # A second task awaiting a coroutine suspended in `__aenter__` fails, while
             # the first one still enters.
             opening = asyncio.Event()
@@ -281,7 +281,7 @@ async def test_entering_rejects_a_second_driver():
                 await gate.wait()
                 return self
 
-            wreq.Response.__aenter__ = aenter
+            wreqx.Response.__aenter__ = aenter
 
             async def enter(coroutine):
                 async with coroutine as response:
@@ -301,11 +301,11 @@ async def test_entering_rejects_a_second_driver():
             awaited = client.get(url + "slow")
             other = asyncio.ensure_future(awaited)
             await asyncio.sleep(0.05)
-            wreq.Response.__aenter__ = lambda self: awaited
+            wreqx.Response.__aenter__ = lambda self: awaited
             with pytest.raises(RuntimeError, match="awaited already"):
                 async with client.get(url):
                     pass
-            wreq.Response.__aenter__ = original
+            wreqx.Response.__aenter__ = original
             gate.set()
             assert await (await asyncio.wait_for(other, 5)).text() == "ok"
 
@@ -319,21 +319,21 @@ async def test_entering_rejects_a_second_driver():
             shared = slow()
             other = asyncio.ensure_future(shared)
             await asyncio.sleep(0)
-            wreq.Response.__aenter__ = lambda self: shared
+            wreqx.Response.__aenter__ = lambda self: shared
             with pytest.raises(RuntimeError, match="awaited already"):
                 async with client.get(url):
                     pass
-            wreq.Response.__aenter__ = original
+            wreqx.Response.__aenter__ = original
             gate.set()
             assert await asyncio.wait_for(other, 5) == "slow"
 
             # An `__aenter__` result must be awaitable.
-            wreq.Response.__aenter__ = lambda self: 1
+            wreqx.Response.__aenter__ = lambda self: 1
             with pytest.raises(TypeError, match="does not implement __await__"):
                 async with client.get(url):
                     pass
     finally:
-        wreq.Response.__aenter__ = original
+        wreqx.Response.__aenter__ = original
         gate.set()
         server.close()
         for writer in writers:

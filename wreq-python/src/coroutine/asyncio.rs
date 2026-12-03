@@ -40,12 +40,12 @@ type Socket = std::os::unix::net::UnixStream;
 type Socket = std::net::TcpStream;
 
 /// Resolves the asyncio futures of queued coroutines on the loop thread.
-#[pyclass(frozen, module = "wreq")]
+#[pyclass(frozen, module = "wreqx")]
 struct Drain(Arc<Port>);
 
 /// Owns a scheduled-drain port through a renewing timer, which the loop discards when
 /// closed. It reports the port's loop reference so an unclosed loop can be collected.
-#[pyclass(module = "wreq")]
+#[pyclass(module = "wreqx")]
 struct Keeper(Option<Arc<Port>>);
 
 thread_local! {
@@ -205,8 +205,8 @@ impl Port {
 impl Drain {
     fn __repr__(&self) -> &'static str {
         match self.0.bell {
-            Bell::Socket { .. } => "<wreq.Drain socket>",
-            Bell::Loop(_) => "<wreq.Drain scheduled>",
+            Bell::Socket { .. } => "<wreqx.Drain socket>",
+            Bell::Loop(_) => "<wreqx.Drain scheduled>",
         }
     }
 
@@ -407,8 +407,8 @@ def watch(loop, fileno, drain):
             sock.close()
         raise
 ",
-                c"wreq/_proactor.py",
-                c"wreq._proactor",
+                c"wreqx/_proactor.py",
+                c"wreqx._proactor",
             )?
             .getattr("watch")
             .map(Bound::unbind)

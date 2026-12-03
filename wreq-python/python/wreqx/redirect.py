@@ -30,8 +30,8 @@ class Policy:
 
         Example:
             ```python
-            import wreq
-            from wreq import Client, redirect
+            import wreqx
+            from wreqx import Client, redirect
             policy = redirect.Policy.limited(5)
             client = Client(redirect=policy)
             ```
@@ -48,7 +48,7 @@ class Policy:
 
         Example:
             ```python
-            from wreq import Client, redirect
+            from wreqx import Client, redirect
 
             policy = redirect.Policy.none()
             client = Client(redirect=policy)
@@ -69,7 +69,7 @@ class Policy:
 
         Example:
             ```python
-            from wreq import Client, redirect
+            from wreqx import Client, redirect
 
             def policy(attempt: redirect.Attempt) -> redirect.Action:
                 if len(attempt.previous) > 5:

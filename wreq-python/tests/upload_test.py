@@ -4,7 +4,7 @@ import gc
 import threading
 
 import pytest
-import wreq
+import wreqx
 
 from cancellation_test import local_server
 
@@ -49,9 +49,9 @@ async def test_async_upload(multipart, no_automatic_gc):
         finally:
             closed.set()
 
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         kwds = (
-            {"multipart": wreq.Multipart(wreq.Part(name="file", value=chunks()))}
+            {"multipart": wreqx.Multipart(wreqx.Part(name="file", value=chunks()))}
             if multipart
             else {"body": chunks()}
         )
@@ -80,7 +80,7 @@ async def test_finish_delivers_queued_chunks(size):
             yield part
         yielded.set()
 
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.post(url, body=chunks()))
         reader, writer = await asyncio.wait_for(connections.get(), 5)
         await asyncio.wait_for(yielded.wait(), 5)
@@ -111,8 +111,8 @@ async def test_upload_errors(failure):
         finally:
             closed.set()
 
-    async with local_server() as (url, _), wreq.Client(proxies=[]) as client:
-        with pytest.raises(wreq.exceptions.RequestError):
+    async with local_server() as (url, _), wreqx.Client(proxies=[]) as client:
+        with pytest.raises(wreqx.exceptions.RequestError):
             await asyncio.wait_for(client.post(url, body=chunks()), 5)
         await asyncio.wait_for(closed.wait(), 5)
 
@@ -126,8 +126,8 @@ async def test_invalid_option_does_not_start_the_body(options):
         started.set()
         yield b"first"
 
-    form = wreq.Multipart(wreq.Part("file", iter([b"x"])))
-    async with local_server() as (url, _), wreq.Client(proxies=[]) as client:
+    form = wreqx.Multipart(wreqx.Part("file", iter([b"x"])))
+    async with local_server() as (url, _), wreqx.Client(proxies=[]) as client:
         # Unknown keys and invalid values are rejected before taking the body or form.
         with pytest.raises(TypeError):
             await client.post(url, body=chunks(), **options)
@@ -151,7 +151,7 @@ async def test_abandoned_upload_to_stalled_peer(action):
         finally:
             closed.set()
 
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.post(url, body=chunks()))
         _, writer = await asyncio.wait_for(connections.get(), 5)
         await asyncio.sleep(0.5)
@@ -185,7 +185,7 @@ async def test_upload_cancellation(action):
             await asyncio.sleep(0)
             closed.set()
 
-    async with local_server() as (url, _), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, _), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.post(url, body=chunks()))
         await asyncio.wait_for(started.wait(), 5)
         if action == "cancel":
@@ -232,7 +232,7 @@ async def test_cancelled_forwarding_fails_the_upload():
     server = await asyncio.start_server(serve, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             request = asyncio.ensure_future(client.post(url, body=body()))
             await asyncio.wait_for(first.wait(), 5)
             (forward,) = [
@@ -241,7 +241,7 @@ async def test_cancelled_forwarding_fails_the_upload():
                 if task.get_coro().__qualname__ == "forward"
             ]
             forward.cancel()
-            with pytest.raises(wreq.exceptions.RequestError):
+            with pytest.raises(wreqx.exceptions.RequestError):
                 await asyncio.wait_for(request, 5)
             assert await asyncio.wait_for(complete.get(), 5) is False
     finally:

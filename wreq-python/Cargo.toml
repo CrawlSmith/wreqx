@@ -1,17 +1,17 @@
 [package]
-name = "wreq-python"
+name = "wreqx"
 version = "0.13.0"
 description = "An ergonomic, privacy-aware Python HTTP Client"
 license = "Apache-2.0"
 readme = "README.md"
-repository = "https://github.com/0x676e67/wreq-python"
+repository = "https://github.com/CrawlSmith/wreqx"
 authors = ["0x676e67 <gngppz@gmail.com>"]
 edition = "2024"
 rust-version = "1.98"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [lib]
-name = "wreq"
+name = "wreqx"
 crate-type = ["cdylib"]
 doctest = false
 

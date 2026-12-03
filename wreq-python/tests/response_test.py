@@ -7,13 +7,13 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 
 import pytest
-import wreq
+import wreqx
 from pathlib import Path
-from wreq import Version, Multipart, Part
+from wreqx import Version, Multipart, Part
 
 from cancellation_test import local_server
 
-client = wreq.Client(tls_info=True)
+client = wreqx.Client(tls_info=True)
 
 
 @pytest.mark.asyncio
@@ -48,7 +48,7 @@ async def test_multiple_requests():
         text = await resp.text()
         assert "111" in text
         assert "000" in text
-        assert "wreq" in text
+        assert "wreqx" in text
 
 
 @pytest.mark.asyncio
@@ -135,7 +135,7 @@ async def test_peer_certificate():
 @pytest.mark.asyncio
 async def test_context_exit_keeps_connection_but_close_forbids_reuse():
     reply = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.get(url))
         reader, writer = await asyncio.wait_for(connections.get(), 5)
         writer.write(reply)
@@ -173,11 +173,11 @@ async def test_reads_decode_buffered_and_cached_bodies(count):
     options = {"proxies": [], "read_timeout": timedelta(seconds=5)}
 
     def read_blocking(url):
-        with wreq.blocking.Client(**options).get(url) as response:
+        with wreqx.blocking.Client(**options).get(url) as response:
             return response.json(), response.text(), bytes(response.bytes())
 
     async with local_server() as (url, connections):
-        async with wreq.Client(**options) as client:
+        async with wreqx.Client(**options) as client:
             task = asyncio.create_task(client.get(url))
             _, writer = await asyncio.wait_for(connections.get(), 5)
             writer.write(reply)
@@ -197,7 +197,7 @@ async def test_reads_decode_buffered_and_cached_bodies(count):
 @pytest.mark.asyncio
 async def test_empty_body_and_unit_results():
     async with local_server() as (url, connections):
-        client = wreq.Client(proxies=[])
+        client = wreqx.Client(proxies=[])
 
         async def get():
             task = asyncio.create_task(client.get(url))
@@ -226,7 +226,7 @@ async def test_empty_body_and_unit_results():
 @pytest.mark.asyncio
 async def test_pending_read_holds_the_body_until_it_ends():
     head = b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n"
-    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+    async with local_server() as (url, connections), wreqx.Client(proxies=[]) as client:
         task = asyncio.create_task(client.get(url))
         reader, writer = await asyncio.wait_for(connections.get(), 5)
         writer.write(head + b"hello")
@@ -245,7 +245,7 @@ async def test_pending_read_holds_the_body_until_it_ends():
         writer.write(head + b"hello")
         response = await asyncio.wait_for(task, 5)
         writer.close()
-        with pytest.raises(wreq.exceptions.DecodingError):
+        with pytest.raises(wreqx.exceptions.DecodingError):
             await asyncio.wait_for(response.bytes(), 5)
         with pytest.raises(RuntimeError):
             await response.text()
@@ -333,7 +333,7 @@ async def test_only_http1_bodies_are_read_on_the_event_loop(http2, body, read):
     # A buffered HTTP/1 body is read in the first step of the coroutine. An HTTP/2 body,
     # even an empty one, is always read on the runtime, so the coroutine suspends first.
     async with body_server(http2, body) as url:
-        async with wreq.Client(http2_only=http2, proxies=[]) as client:
+        async with wreqx.Client(http2_only=http2, proxies=[]) as client:
             response = await asyncio.wait_for(client.get(url), 5)
             assert response.version == (Version.HTTP_2 if http2 else Version.HTTP_11)
             # Let the whole body arrive before the read starts.
@@ -353,7 +353,7 @@ async def test_streams_read_large_http1_bodies_on_the_event_loop():
     # whatever its size; bytes() collects bodies over 64 KiB on the runtime.
     body = b"x" * (128 << 10)
     async with body_server(False, body) as url:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             response = await asyncio.wait_for(client.get(url), 5)
             await asyncio.sleep(0.05)
             result, suspended = await steps(response.stream().__anext__())
@@ -402,7 +402,7 @@ async def test_stream_read_ahead_yields_and_closes_waiting_readers():
     thread = threading.Thread(target=serve, args=(listener,), daemon=True)
     thread.start()
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             response = await client.get(url, read_timeout=timedelta(seconds=1))
             streamer = response.stream()
             # Reading starts on the first iteration, so this wait is not a read timeout.
@@ -452,7 +452,7 @@ async def test_content_length_reports_the_received_length():
     ]
     async with local_server() as (url, connections):
         for head, length in heads:
-            async with wreq.Client(proxies=[]) as client:
+            async with wreqx.Client(proxies=[]) as client:
                 task = asyncio.create_task(client.get(url))
                 _, writer = await asyncio.wait_for(connections.get(), 5)
                 writer.write(b"HTTP/1.1 200 OK\r\nConnection: close\r\n" + head)
@@ -479,7 +479,7 @@ async def test_content_length_reports_the_received_length():
 )
 async def test_blocking_stream_survives_a_stalled_reader(head, frames):
     # A reader pausing past the read timeout after a frame must still see the body end.
-    client = wreq.blocking.Client(proxies=[], read_timeout=timedelta(milliseconds=200))
+    client = wreqx.blocking.Client(proxies=[], read_timeout=timedelta(milliseconds=200))
 
     def read(url):
         with client.get(url) as response, response.stream() as streamer:

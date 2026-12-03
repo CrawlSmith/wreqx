@@ -2599,7 +2599,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "wreq-python"
+name = "wreq-util"
+version = "0.2.1"
+dependencies = [
+ "brotli",
+ "chromium-roots",
+ "flate2",
+ "typed-builder",
+ "wreq",
+ "zstd",
+]
+
+[[package]]
+name = "wreqx"
 version = "0.13.0"
 dependencies = [
  "bytes",
@@ -2622,18 +2634,6 @@ dependencies = [
  "tokio-util",
  "wreq",
  "wreq-util",
-]
-
-[[package]]
-name = "wreq-util"
-version = "0.2.1"
-dependencies = [
- "brotli",
- "chromium-roots",
- "flate2",
- "typed-builder",
- "wreq",
- "zstd",
 ]
 
 [[package]]

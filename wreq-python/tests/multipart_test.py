@@ -2,11 +2,11 @@ import asyncio
 from pathlib import Path
 
 import pytest
-import wreq
-from wreq import Multipart, Part
-from wreq.runtime import Runtime, Scheduler
+import wreqx
+from wreqx import Multipart, Part
+from wreqx.runtime import Runtime, Scheduler
 
-client = wreq.Client(tls_info=True)
+client = wreqx.Client(tls_info=True)
 
 
 def assert_form_value(data, key, expected):
@@ -99,7 +99,7 @@ async def test_file_parts_open_when_the_request_is_built(tmp_path):
     url = "http://localhost:8080/post"
     path = tmp_path / "part.txt"
     path.write_bytes(b"file part")
-    blocking = wreq.blocking.Client(runtime=Runtime(scheduler=Scheduler.CURRENT_THREAD))
+    blocking = wreqx.blocking.Client(runtime=Runtime(scheduler=Scheduler.CURRENT_THREAD))
 
     # A current-thread client opens the file on its own runtime, driven by the caller.
     with blocking.post(url, multipart=Multipart(Part(name="f", value=path))) as resp:

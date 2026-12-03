@@ -1,6 +1,6 @@
-# wreq/__init__.py
+# wreqx/__init__.py
 
-from .wreq import *
+from .wreqx import *
 
 from .cookie import *
 from .exceptions import *

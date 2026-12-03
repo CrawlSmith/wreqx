@@ -28,7 +28,7 @@ use super::{Port, scope::Scope};
 //
 // The doc above is the Python docstring. PyO3's borrow flag rejects reentrant polls;
 // coroutines built by `managed` support `async with`, and the `scope` module holds that state.
-#[pyclass(module = "wreq")]
+#[pyclass(module = "wreqx")]
 pub struct Coroutine {
     qualname: &'static str,
     /// Polled only through `&mut self`, so `get_mut` reaches it without locking.

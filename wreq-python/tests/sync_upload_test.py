@@ -5,8 +5,8 @@ import time
 from contextlib import asynccontextmanager
 
 import pytest
-import wreq
-from wreq.runtime import Runtime, Scheduler
+import wreqx
+from wreqx.runtime import Runtime, Scheduler
 
 from upload_test import read_chunked
 
@@ -72,10 +72,10 @@ def upload_client(kind):
     """A client whose iterators run on the async or blocking client's blocking pool, or
     inline on a current-thread runtime's driving thread."""
     if kind == "current_thread":
-        return wreq.blocking.Client(
+        return wreqx.blocking.Client(
             proxies=[], runtime=Runtime(scheduler=Scheduler.CURRENT_THREAD)
         )
-    return (wreq.blocking.Client if kind == "blocking" else wreq.Client)(proxies=[])
+    return (wreqx.blocking.Client if kind == "blocking" else wreqx.Client)(proxies=[])
 
 
 UPLOAD_KINDS = ["async", "blocking", "current_thread"]
@@ -83,7 +83,7 @@ UPLOAD_KINDS = ["async", "blocking", "current_thread"]
 
 async def post_bytes(client, url, **kwargs):
     """Send a request with either client kind and return its body."""
-    if isinstance(client, wreq.blocking.Client):
+    if isinstance(client, wreqx.blocking.Client):
 
         def send():
             with client.post(url, **kwargs) as response:
@@ -116,8 +116,8 @@ async def test_sync_upload_iterator_errors(kind, multipart):
 
                 kwargs = (
                     {
-                        "multipart": wreq.Multipart(
-                            wreq.Part(name="file", value=chunks())
+                        "multipart": wreqx.Multipart(
+                            wreqx.Part(name="file", value=chunks())
                         )
                     }
                     if multipart
@@ -125,7 +125,7 @@ async def test_sync_upload_iterator_errors(kind, multipart):
                 )
 
                 if failure:
-                    with pytest.raises(wreq.exceptions.RequestError) as caught:
+                    with pytest.raises(wreqx.exceptions.RequestError) as caught:
                         await asyncio.wait_for(post_bytes(client, url, **kwargs), 5)
                     assert "ValueError" in str(caught.value)
                     assert "upload exploded" in str(caught.value)
@@ -204,7 +204,7 @@ async def test_upload_reads_one_chunk_past_the_budget(source, kind):
 @pytest.mark.asyncio
 async def test_blocking_upload_iterator_can_send_requests():
     # The iterator runs on a blocking thread, so it may itself block on requests.
-    client = wreq.blocking.Client(proxies=[])
+    client = wreqx.blocking.Client(proxies=[])
     try:
         async with upload_server() as (url, bodies):
             chunk = b"x" * 16384
@@ -299,7 +299,7 @@ async def test_blocking_upload_returns_on_early_response():
 
     server = await asyncio.start_server(accept, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-    client = wreq.blocking.Client(proxies=[])
+    client = wreqx.blocking.Client(proxies=[])
     try:
 
         def send():
@@ -389,7 +389,7 @@ async def test_blocking_upload_does_not_wait_for_the_iterator():
 
     server = await asyncio.start_server(accept, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-    client = wreq.blocking.Client(proxies=[])
+    client = wreqx.blocking.Client(proxies=[])
     released = threading.Event()
 
     def chunks():
@@ -402,7 +402,7 @@ async def test_blocking_upload_does_not_wait_for_the_iterator():
         try:
             with client.post(url + path, body=chunks(), **kwargs) as response:
                 outcome = response.status
-        except wreq.exceptions.TimeoutError:
+        except wreqx.exceptions.TimeoutError:
             outcome = "timeout"
         return outcome, time.monotonic() - start
 
@@ -454,8 +454,8 @@ async def test_stalled_uploads_hold_no_blocking_threads():
 
     server = await asyncio.start_server(accept, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-    runtime = wreq.Runtime(workers=1, max_blocking_threads=2)
-    client = wreq.Client(proxies=[], runtime=runtime)
+    runtime = wreqx.Runtime(workers=1, max_blocking_threads=2)
+    client = wreqx.Client(proxies=[], runtime=runtime)
     stalled = [
         asyncio.create_task(client.post(url + "stall", body=endless()))
         for _ in range(4)

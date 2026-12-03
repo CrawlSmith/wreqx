@@ -6,9 +6,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import IPv4Address
 
 import pytest
-import wreq
-from wreq import blocking
-from wreq.dns import DnsOptions, LookupIpStrategy
+import wreqx
+from wreqx import blocking
+from wreqx.dns import DnsOptions, LookupIpStrategy
 
 
 @pytest.fixture
@@ -52,7 +52,7 @@ async def test_dns_options(dns_http_server, blocking_api):
 
             body = await asyncio.to_thread(request)
         else:
-            async with wreq.Client(**kwargs) as client, client.get(url) as response:
+            async with wreqx.Client(**kwargs) as client, client.get(url) as response:
                 body = await response.text()
         assert body == "DNS resolved"
 
@@ -88,13 +88,13 @@ async def test_dns_resolve_override(dns_http_server):
         system_dns=False, lookup_ip_strategy=LookupIpStrategy.IPV4_ONLY
     )
     dns_options.add_resolve("www.google.com", [IPv4Address("127.0.0.1")])
-    async with wreq.Client(dns_options=dns_options, no_proxy=True) as client:
+    async with wreqx.Client(dns_options=dns_options, no_proxy=True) as client:
         url = f"http://www.google.com:{dns_http_server}/"
         async with await asyncio.wait_for(client.get(url), 5) as response:
             assert await response.text() == "DNS resolved"
 
 
-async def invalid_name_resolve_error(client: wreq.Client | blocking.Client) -> str:
+async def invalid_name_resolve_error(client: wreqx.Client | blocking.Client) -> str:
     # A 64-byte label is not a valid DNS name, so every resolver fails without
     # sending a query, each with its own error.
     url = f"http://{'a' * 64}.invalid/"
@@ -103,7 +103,7 @@ async def invalid_name_resolve_error(client: wreq.Client | blocking.Client) -> s
         with blocking_client, blocking_client.get(url, timeout=timedelta(seconds=5)):
             pass
 
-    with pytest.raises(wreq.exceptions.ConnectionError) as exc_info:
+    with pytest.raises(wreqx.exceptions.ConnectionError) as exc_info:
         if isinstance(client, blocking.Client):
             await asyncio.to_thread(request_blocking, client)
         else:
@@ -117,10 +117,10 @@ async def invalid_name_resolve_error(client: wreq.Client | blocking.Client) -> s
     "use_dns_options", [False, True], ids=["no_kwargs", "dns_options"]
 )
 @pytest.mark.parametrize(
-    "client_type", [wreq.Client, blocking.Client], ids=["async", "blocking"]
+    "client_type", [wreqx.Client, blocking.Client], ids=["async", "blocking"]
 )
 async def test_default_dns_resolver_is_getaddrinfo(
-    use_dns_options: bool, client_type: type[wreq.Client | blocking.Client]
+    use_dns_options: bool, client_type: type[wreqx.Client | blocking.Client]
 ):
     # Control: hickory rejects the name while parsing it. If this stops holding,
     # the assertions below no longer tell the resolvers apart.

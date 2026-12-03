@@ -1,13 +1,13 @@
 import pytest
-import wreq
-from wreq.emulation import Emulation
-from wreq.tls import CertStore, ExtensionType, TlsOptions
+import wreqx
+from wreqx.emulation import Emulation
+from wreqx.tls import CertStore, ExtensionType, TlsOptions
 
 
 @pytest.mark.asyncio
 @pytest.mark.flaky(reruns=3, reruns_delay=2)
 async def test_badssl():
-    client = wreq.Client(tls_verify=False)
+    client = wreqx.Client(tls_verify=False)
     resp = await client.get("https://self-signed.badssl.com/")
     async with resp:
         assert resp.status.is_success()
@@ -17,7 +17,7 @@ async def test_badssl():
 @pytest.mark.flaky(reruns=3, reruns_delay=2)
 async def test_badssl_invalid_cert():
     url = "https://self-signed.badssl.com/"
-    client = wreq.Client(tls_verify=False, tls_info=True)
+    client = wreqx.Client(tls_verify=False, tls_info=True)
     resp = await client.get(url)
     async with resp:
         assert resp.status.is_success()
@@ -34,7 +34,7 @@ async def test_badssl_invalid_cert():
         cert_store = CertStore(der_certs=[bytes(peer_der_cert)])
         assert cert_store is not None
 
-        client = wreq.Client(tls_verify=cert_store)
+        client = wreqx.Client(tls_verify=cert_store)
         resp = await client.get(url)
         async with resp:
             assert resp.status.is_success()
@@ -44,7 +44,7 @@ async def test_badssl_invalid_cert():
 @pytest.mark.flaky(reruns=3, reruns_delay=2)
 async def test_alps_new_endpoint():
     url = "https://google.com"
-    client = wreq.Client(emulation=Emulation.Chrome133)
+    client = wreqx.Client(emulation=Emulation.Chrome133)
     resp = await client.get(url)
     async with resp:
         text = await resp.text()

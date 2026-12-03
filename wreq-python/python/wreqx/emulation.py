@@ -378,7 +378,7 @@ class Emulation:
         Example:
             ```python
             # Chrome on Windows without the profile's HTTP/2 settings
-            from wreq.emulation import Emulation, Platform, Profile
+            from wreqx.emulation import Emulation, Platform, Profile
             option = Emulation(
                 profile=Profile.Chrome137,
                 platform=Platform.Windows,
@@ -397,7 +397,7 @@ class Emulation:
         Example:
             ```python
             # Use different random emulation for each client
-            client = wreq.Client(emulation=Emulation.random())
+            client = wreqx.Client(emulation=Emulation.random())
             ```
         """
         ...

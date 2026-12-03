@@ -7,8 +7,8 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 
 import pytest
-import wreq
-from wreq.runtime import Runtime, Scheduler
+import wreqx
+from wreqx.runtime import Runtime, Scheduler
 
 from cancellation_test import local_server
 from upload_test import read_chunked
@@ -22,10 +22,10 @@ def custom_runtime(scheduler, **options):
 
 
 def test_runtime_configuration():
-    assert Runtime is wreq.Runtime
-    assert Runtime is wreq.runtime.Runtime
-    assert Scheduler is wreq.Scheduler
-    assert {"Runtime", "Scheduler"} <= set(wreq.__all__)
+    assert Runtime is wreqx.Runtime
+    assert Runtime is wreqx.runtime.Runtime
+    assert Scheduler is wreqx.Scheduler
+    assert {"Runtime", "Scheduler"} <= set(wreqx.__all__)
     for kwargs in (
         {"workers": 0},
         {"max_blocking_threads": 0},
@@ -38,7 +38,7 @@ def test_runtime_configuration():
     with pytest.raises(TypeError):
         Runtime(thread_keep_alive=0.25)
     with pytest.raises(TypeError):
-        wreq.Client(runtime=object())
+        wreqx.Client(runtime=object())
     for duration in (None, timedelta(), timedelta(microseconds=250001)):
         runtime = Runtime(
             scheduler=Scheduler.PER_WORKER,
@@ -47,7 +47,7 @@ def test_runtime_configuration():
             max_blocking_threads=3,
             thread_keep_alive=duration,
         )
-        for factory in (wreq.Client, wreq.blocking.Client):
+        for factory in (wreqx.Client, wreqx.blocking.Client):
             client = factory(runtime=runtime)
             alias = client.runtime
             with pytest.raises(AttributeError):
@@ -57,13 +57,13 @@ def test_runtime_configuration():
             # Releasing a client does not close a shared runtime.
             other = factory(runtime=alias)
             other.close()
-    for factory in (wreq.Client, wreq.blocking.Client):
+    for factory in (wreqx.Client, wreqx.blocking.Client):
         client = factory(runtime=None)
         assert isinstance(client.runtime, Runtime)
         client.close()
 
 
-@pytest.mark.parametrize("factory", [wreq.Client, wreq.blocking.Client])
+@pytest.mark.parametrize("factory", [wreqx.Client, wreqx.blocking.Client])
 def test_client_rejects_unknown_options(factory):
     for name in ("dns_option", "\ud800"):
         with pytest.raises(TypeError, match="unexpected keyword argument"):
@@ -72,10 +72,10 @@ def test_client_rejects_unknown_options(factory):
 
 def test_protocol_and_proxy_reject_unknown_options():
     factories = (
-        wreq.http1.Http1Options,
-        wreq.http2.Http2Options,
-        wreq.tls.TlsOptions,
-        lambda **kwargs: wreq.Proxy.all("http://127.0.0.1:8080", **kwargs),
+        wreqx.http1.Http1Options,
+        wreqx.http2.Http2Options,
+        wreqx.tls.TlsOptions,
+        lambda **kwargs: wreqx.Proxy.all("http://127.0.0.1:8080", **kwargs),
     )
     for factory in factories:
         for name in ("unknown", "\ud800"):
@@ -85,7 +85,7 @@ def test_protocol_and_proxy_reject_unknown_options():
 
 
 def test_request_rejects_unknown_options_at_call():
-    for factory, api in ((wreq.Client, wreq), (wreq.blocking.Client, wreq.blocking)):
+    for factory, api in ((wreqx.Client, wreqx), (wreqx.blocking.Client, wreqx.blocking)):
         client = factory(proxies=[])
         try:
             for route in (client, api):
@@ -95,7 +95,7 @@ def test_request_rejects_unknown_options_at_call():
                 ):
                     scheme = "ws" if operation == "websocket" else "http"
                     url = f"{scheme}://127.0.0.1"
-                    args = (wreq.Method.GET, url) if operation == "request" else (url,)
+                    args = (wreqx.Method.GET, url) if operation == "request" else (url,)
                     for options in (
                         {"complete_nonsense": 1}, {"\ud800": None}, {"proxies": []},
                     ):
@@ -107,8 +107,8 @@ def test_request_rejects_unknown_options_at_call():
 
 @pytest.mark.asyncio
 async def test_request_value_conversion_is_deferred():
-    async with wreq.Client(proxies=[]) as client:
-        for route in (client, wreq):
+    async with wreqx.Client(proxies=[]) as client:
+        for route in (client, wreqx):
             for method, url in (
                 (route.get, "http://127.0.0.1"),
                 (route.websocket, "ws://127.0.0.1"),
@@ -123,7 +123,7 @@ async def test_request_value_conversion_is_deferred():
 async def test_response_and_stream_keep_runtime_alive(scheduler):
     runtime = custom_runtime(scheduler)
     async with local_server() as (url, connections):
-        client = wreq.Client(runtime=runtime, proxies=[])
+        client = wreqx.Client(runtime=runtime, proxies=[])
         task = asyncio.create_task(client.get(url))
         _, writer = await asyncio.wait_for(connections.get(), 5)
         writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n")
@@ -146,8 +146,8 @@ async def test_response_and_stream_keep_runtime_alive(scheduler):
 async def test_shared_runtime_cancellation_and_upload():
     runtime = Runtime(scheduler=Scheduler.PER_WORKER, workers=2, max_blocking_threads=2)
     async with local_server() as (url, connections):
-        first = wreq.Client(runtime=runtime, proxies=[])
-        second = wreq.Client(runtime=runtime, proxies=[])
+        first = wreqx.Client(runtime=runtime, proxies=[])
+        second = wreqx.Client(runtime=runtime, proxies=[])
         del runtime
         pending = asyncio.create_task(first.get(url))
         await asyncio.wait_for(connections.get(), 5)
@@ -191,7 +191,7 @@ async def test_blocking_client_runtime(scheduler):
     )
 
     def request(url):
-        with wreq.blocking.Client(runtime=runtime, proxies=[]) as client:
+        with wreqx.blocking.Client(runtime=runtime, proxies=[]) as client:
             assert isinstance(client.runtime, Runtime)
             with client.post(url, body=iter((b"sync", b" upload"))) as response:
                 assert response.bytes() == b"{}"
@@ -286,8 +286,8 @@ async def path_server():
 async def test_current_thread_runtime():
     runtime = Runtime(scheduler=Scheduler.CURRENT_THREAD)
     with pytest.raises(ValueError):
-        wreq.Client(runtime=runtime)
-    client = wreq.blocking.Client(runtime=runtime, proxies=[])
+        wreqx.Client(runtime=runtime)
+    client = wreqx.blocking.Client(runtime=runtime, proxies=[])
 
     class Interrupt(BaseException):
         pass
@@ -354,7 +354,7 @@ async def test_current_thread_runtime():
             assert await run_blocking(fetch, "/other") == "/other"
             # This upload's iterator runs on the held thread, which keeps its own
             # result; the uploading call gets the wrapped error.
-            with pytest.raises(wreq.exceptions.RequestError, match="Interrupt"):
+            with pytest.raises(wreqx.exceptions.RequestError, match="Interrupt"):
                 await run_blocking(upload_interrupted)
             assert not held.done()
             release.set()
@@ -371,7 +371,7 @@ async def test_current_thread_runtime():
             held = asyncio.create_task(run_blocking(fetch_interrupted))
             while await asyncio.wait_for(arrived.get(), 5) != "/hold":
                 pass
-            with pytest.raises(wreq.exceptions.RequestError, match="KeyboardInterrupt"):
+            with pytest.raises(wreqx.exceptions.RequestError, match="KeyboardInterrupt"):
                 await run_blocking(upload_interrupted, KeyboardInterrupt)
             assert not held.done()
             release.set()
@@ -382,17 +382,17 @@ async def test_current_thread_runtime():
             built = []
 
             def build_and_fetch():
-                built.append(wreq.Part(name="file", value=interrupted(Interrupt)))
+                built.append(wreqx.Part(name="file", value=interrupted(Interrupt)))
                 return fetch("/hold")
 
             def upload_part():
-                client.post(url + "/interrupted", multipart=wreq.Multipart(built[0]))
+                client.post(url + "/interrupted", multipart=wreqx.Multipart(built[0]))
 
             release.clear()
             held = asyncio.create_task(run_blocking(build_and_fetch))
             while await asyncio.wait_for(arrived.get(), 5) != "/hold":
                 pass
-            with pytest.raises(wreq.exceptions.RequestError, match="Interrupt"):
+            with pytest.raises(wreqx.exceptions.RequestError, match="Interrupt"):
                 await run_blocking(upload_part)
             assert not held.done()
             release.set()
@@ -432,7 +432,7 @@ async def test_current_thread_skips_connections_closed_while_idle():
 
     server = await asyncio.start_server(accept, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-    client = wreq.blocking.Client(
+    client = wreqx.blocking.Client(
         runtime=Runtime(scheduler=Scheduler.CURRENT_THREAD), proxies=[]
     )
     try:
@@ -449,7 +449,7 @@ async def test_current_thread_skips_connections_closed_while_idle():
     [(True, "get"), (False, "websocket"), (True, "websocket")],
 )
 async def test_client_close_cancels_requests(blocking, operation):
-    factory = wreq.blocking.Client if blocking else wreq.Client
+    factory = wreqx.blocking.Client if blocking else wreqx.Client
     client = factory(
         runtime=custom_runtime(Scheduler.PER_WORKER),
         proxies=[],
@@ -525,7 +525,7 @@ async def test_websocket_outlives_client(blocking, scheduler):
     writer = None
     try:
         url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-        client = (wreq.blocking.Client if blocking else wreq.Client)(
+        client = (wreqx.blocking.Client if blocking else wreqx.Client)(
             runtime=runtime, proxies=[]
         )
         ws = (
@@ -540,7 +540,7 @@ async def test_websocket_outlives_client(blocking, scheduler):
         await writer.drain()
         message = await run_blocking(ws.recv) if blocking else await ws.recv()
         assert message.text == "pong"
-        outgoing = wreq.Message.from_text("ping")
+        outgoing = wreqx.Message.from_text("ping")
         if blocking:
             await run_blocking(ws.send, outgoing)
         else:
@@ -614,11 +614,11 @@ async def test_http2_multiplexing_on_custom_runtime(scheduler):
     server = await asyncio.start_server(accept, "127.0.0.1", 0)
     try:
         url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
-        client = wreq.Client(runtime=runtime, http2_only=True, proxies=[])
+        client = wreqx.Client(runtime=runtime, http2_only=True, proxies=[])
 
         async def request():
             response = await client.get(url)
-            assert response.version == wreq.Version.HTTP_2
+            assert response.version == wreqx.Version.HTTP_2
             # Consume without close(), which intentionally forbids connection reuse.
             return await response.bytes()
 

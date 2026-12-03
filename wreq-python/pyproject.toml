@@ -3,7 +3,7 @@ requires = ["maturin>=1.7,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "wreq"
+name = "wreqx"
 requires-python = ">=3.11"
 classifiers = [
   "Programming Language :: Rust",
@@ -35,9 +35,8 @@ python-source = "python"
 testpaths = ["tests"]
 
 [project.urls]
-Documentation = "https://python.wreq.org"
-Homepage = "https://github.com/0x676e67/wreq-python"
-Repository = "https://github.com/0x676e67/wreq-python"
+Homepage = "https://github.com/CrawlSmith/wreqx"
+Repository = "https://github.com/CrawlSmith/wreqx"
 
 [project.optional-dependencies]
 test = [

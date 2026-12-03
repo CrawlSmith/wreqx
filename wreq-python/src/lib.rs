@@ -316,7 +316,7 @@ mod blocking {
 }
 
 #[pymodule(gil_used = false)]
-fn wreq(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn wreqx(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
     use r#async::{delete, get, head, options, patch, post, put, request, trace, websocket};
 
     m.add_class::<SocketAddr>()?;
@@ -360,37 +360,37 @@ fn wreq(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     let sys = PyModule::import(py, intern!(py, "sys"))?;
     let sys_modules: Bound<'_, PyDict> = sys.getattr(intern!(py, "modules"))?.cast_into()?;
-    sys_modules.set_item(intern!(py, "wreq.proxy"), m.getattr(intern!(py, "proxy"))?)?;
+    sys_modules.set_item(intern!(py, "wreqx.proxy"), m.getattr(intern!(py, "proxy"))?)?;
     sys_modules.set_item(
-        intern!(py, "wreq.runtime"),
+        intern!(py, "wreqx.runtime"),
         m.getattr(intern!(py, "runtime"))?,
     )?;
-    sys_modules.set_item(intern!(py, "wreq.dns"), m.getattr(intern!(py, "dns"))?)?;
-    sys_modules.set_item(intern!(py, "wreq.http1"), m.getattr(intern!(py, "http1"))?)?;
-    sys_modules.set_item(intern!(py, "wreq.http2"), m.getattr(intern!(py, "http2"))?)?;
-    sys_modules.set_item(intern!(py, "wreq.tls"), m.getattr(intern!(py, "tls"))?)?;
+    sys_modules.set_item(intern!(py, "wreqx.dns"), m.getattr(intern!(py, "dns"))?)?;
+    sys_modules.set_item(intern!(py, "wreqx.http1"), m.getattr(intern!(py, "http1"))?)?;
+    sys_modules.set_item(intern!(py, "wreqx.http2"), m.getattr(intern!(py, "http2"))?)?;
+    sys_modules.set_item(intern!(py, "wreqx.tls"), m.getattr(intern!(py, "tls"))?)?;
     sys_modules.set_item(
-        intern!(py, "wreq.header"),
+        intern!(py, "wreqx.header"),
         m.getattr(intern!(py, "header"))?,
     )?;
     sys_modules.set_item(
-        intern!(py, "wreq.cookie"),
+        intern!(py, "wreqx.cookie"),
         m.getattr(intern!(py, "cookie"))?,
     )?;
     sys_modules.set_item(
-        intern!(py, "wreq.emulation"),
+        intern!(py, "wreqx.emulation"),
         m.getattr(intern!(py, "emulation"))?,
     )?;
     sys_modules.set_item(
-        intern!(py, "wreq.redirect"),
+        intern!(py, "wreqx.redirect"),
         m.getattr(intern!(py, "redirect"))?,
     )?;
     sys_modules.set_item(
-        intern!(py, "wreq.blocking"),
+        intern!(py, "wreqx.blocking"),
         m.getattr(intern!(py, "blocking"))?,
     )?;
     sys_modules.set_item(
-        intern!(py, "wreq.exceptions"),
+        intern!(py, "wreqx.exceptions"),
         m.getattr(intern!(py, "exceptions"))?,
     )?;
     Ok(())

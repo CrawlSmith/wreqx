@@ -440,7 +440,7 @@ mod tests {
     #[test]
     fn fixed_worker() {
         let runtime = Runtime::from(
-            RuntimeBuilder::new(2, "wreq-affinity")
+            RuntimeBuilder::new(2, "wreqx-affinity")
                 .work_steal(false)
                 .build(),
         );
@@ -517,7 +517,7 @@ mod tests {
 
         for steal in [false, true] {
             let runtime = Runtime::from(
-                RuntimeBuilder::new(1, "wreq-drop")
+                RuntimeBuilder::new(1, "wreqx-drop")
                     .work_steal(steal)
                     .build(),
             );

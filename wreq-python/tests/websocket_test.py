@@ -5,8 +5,8 @@ import struct
 import threading
 
 import pytest
-import wreq
-import wreq.blocking
+import wreqx
+import wreqx.blocking
 
 GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
@@ -70,7 +70,7 @@ async def test_websocket_close_frame(code, reason, expected):
     )
     url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             # Leaving the block after an explicit close must not fail.
             async with client.websocket(url) as ws:
                 assert await ws.close(code, reason) is None
@@ -90,7 +90,7 @@ def test_blocking_websocket_exit_after_close():
     thread = threading.Thread(target=loop.run_forever, daemon=True)
     thread.start()
     try:
-        with wreq.blocking.Client(proxies=[]).websocket(url) as ws:
+        with wreqx.blocking.Client(proxies=[]).websocket(url) as ws:
             ws.close(4001)
         frame = asyncio.run_coroutine_threadsafe(frames.get(), loop).result(5)
         assert frame == (4001, "")
@@ -130,7 +130,7 @@ async def test_websocket_reads_and_writes_do_not_block_each_other():
     server = await asyncio.start_server(serve_messages, "127.0.0.1", 0)
     url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
     try:
-        async with wreq.Client(proxies=[]) as client:
+        async with wreqx.Client(proxies=[]) as client:
             async with client.websocket(url) as ws:
                 # A receive cancelled by its caller stops waiting and loses nothing.
                 with pytest.raises(asyncio.TimeoutError):
@@ -138,7 +138,7 @@ async def test_websocket_reads_and_writes_do_not_block_each_other():
                 # A pending receive does not hold up a send.
                 pending = asyncio.ensure_future(ws.recv())
                 assert (
-                    await asyncio.wait_for(ws.send(wreq.Message.from_text("ping")), 5)
+                    await asyncio.wait_for(ws.send(wreqx.Message.from_text("ping")), 5)
                     is None
                 )
                 assert await asyncio.wait_for(received.get(), 5) == (0x1, b"ping")

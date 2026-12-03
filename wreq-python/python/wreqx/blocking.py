@@ -246,9 +246,9 @@ class Client:
         ```python
         from datetime import timedelta
         import asyncio
-        import wreq
+        import wreqx
 
-        client = wreq.blocking.Client(
+        client = wreqx.blocking.Client(
             user_agent="Mozilla/5.0",
             timeout=timedelta(seconds=10),
         )
@@ -267,9 +267,9 @@ class Client:
 
         ```python
         import asyncio
-        import wreq
+        import wreqx
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
 
         response = client.get('https://httpbin.io/get')
         print(response.text())
@@ -291,11 +291,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.request(Method.GET, "https://httpbin.io/anything")
         ```
         """
@@ -308,12 +308,12 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
+        import wreqx
+        import wreqx.blocking
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         ws = client.websocket("wss://echo.websocket.org")
-        ws.send(wreq.Message.from_text("Hello, WebSocket!"))
+        ws.send(wreqx.Message.from_text("Hello, WebSocket!"))
         message = ws.recv()
         print("Received:", message.data)
         ws.close()
@@ -332,11 +332,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.trace("https://httpbin.io/anything")
         print(response.text())
         ```
@@ -354,11 +354,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.options("https://httpbin.io/anything")
         print(response.text())
         ```
@@ -376,11 +376,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.head("https://httpbin.io/anything")
         print(response.text())
         ```
@@ -398,11 +398,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.delete("https://httpbin.io/anything")
         print(response.text())
         ```
@@ -420,11 +420,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.patch("https://httpbin.io/anything", json={"key": "value"})
         print(response.text())
         ```
@@ -442,11 +442,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.put("https://httpbin.io/anything", json={"key": "value"})
         print(response.text())
         ```
@@ -464,11 +464,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.post("https://httpbin.io/anything", json={"key": "value"})
         print(response.text())
         ```
@@ -486,11 +486,11 @@ class Client:
         # Examples
 
         ```python
-        import wreq
-        import wreq.blocking
-        from wreq import Method
+        import wreqx
+        import wreqx.blocking
+        from wreqx import Method
 
-        client = wreq.blocking.Client()
+        client = wreqx.blocking.Client()
         response = client.get("https://httpbin.io/anything")
         print(response.text())
         ```
@@ -514,10 +514,10 @@ def delete(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.delete("https://httpbin.io/anything")
+    response = wreqx.blocking.delete("https://httpbin.io/anything")
     print(response.text())
     ```
     """
@@ -534,10 +534,10 @@ def get(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.get("https://httpbin.io/anything")
+    response = wreqx.blocking.get("https://httpbin.io/anything")
     print(response.text())
     ```
     """
@@ -554,10 +554,10 @@ def head(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.head("https://httpbin.io/anything")
+    response = wreqx.blocking.head("https://httpbin.io/anything")
     print(response.status)
     ```
     """
@@ -574,10 +574,10 @@ def options(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.options("https://httpbin.io/anything")
+    response = wreqx.blocking.options("https://httpbin.io/anything")
     print(response.status)
     ```
     """
@@ -594,10 +594,10 @@ def patch(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.patch("https://httpbin.io/anything", json={"key": "value"})
+    response = wreqx.blocking.patch("https://httpbin.io/anything", json={"key": "value"})
     print(response.text())
     ```
     """
@@ -614,10 +614,10 @@ def post(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.post("https://httpbin.io/anything", json={"key": "value"})
+    response = wreqx.blocking.post("https://httpbin.io/anything", json={"key": "value"})
     print(response.text())
     ```
     """
@@ -634,10 +634,10 @@ def put(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.put("https://httpbin.io/anything", json={"key": "value"})
+    response = wreqx.blocking.put("https://httpbin.io/anything", json={"key": "value"})
     print(response.text())
     ```
     """
@@ -661,11 +661,11 @@ def request(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
-    from wreq import Method
+    import wreqx
+    import wreqx.blocking
+    from wreqx import Method
 
-    response = wreq.blocking.request(Method.GET, "https://www.rust-lang.org")
+    response = wreqx.blocking.request(Method.GET, "https://www.rust-lang.org")
     print(response.text())
     ```
     """
@@ -682,10 +682,10 @@ def trace(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    response = wreq.blocking.trace("https://httpbin.io/anything")
+    response = wreqx.blocking.trace("https://httpbin.io/anything")
     print(response.status)
     ```
     """
@@ -702,11 +702,11 @@ def websocket(
     # Examples
 
     ```python
-    import wreq
-    import wreq.blocking
+    import wreqx
+    import wreqx.blocking
 
-    ws = wreq.blocking.websocket("wss://echo.websocket.org")
-    ws.send(wreq.Message.from_text("Hello, World!"))
+    ws = wreqx.blocking.websocket("wss://echo.websocket.org")
+    ws.send(wreqx.Message.from_text("Hello, World!"))
     message = ws.recv()
     print("Received:", message.data)
     ws.close()
