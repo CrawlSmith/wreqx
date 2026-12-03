@@ -393,8 +393,9 @@ name = "unix_socket"
 path = "examples/unix_socket.rs"
 
 [patch.crates-io]
-btls = { git = "https://github.com/0x676e67/btls", branch = "main" }
-btls-sys = { git = "https://github.com/0x676e67/btls", branch = "main" }
-tokio-btls = { git = "https://github.com/0x676e67/btls", branch = "main" }
-http2 = { git = "https://github.com/0x676e67/http2", branch = "master" }
-netty = { git = "https://github.com/0x676e67/netty", branch = "main" }
+btls = { path = "../vendor/btls/btls" }
+btls-sys = { path = "../vendor/btls/btls-sys" }
+tokio-btls = { path = "../vendor/btls/tokio-btls" }
+http2 = { path = "../vendor/http2" }
+netty = { path = "../vendor/netty" }
+chromium-roots = { path = "../vendor/chromium-roots/chromium-roots" }

@@ -76,6 +76,42 @@ define_enum!(
 );
 
 define_enum!(
+    /// A TLS 1.3 cipher suite.
+    const,
+    Tls13Cipher,
+    wreq::tls::Tls13Cipher,
+    AES_128_GCM_SHA256,
+    AES_256_GCM_SHA384,
+    CHACHA20_POLY1305_SHA256,
+);
+
+/// ECH GREASE policy used when no supported ECH configuration is available.
+#[pyclass(eq, eq_int, from_py_object)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[allow(non_camel_case_types)]
+pub enum EchGrease {
+    DEFAULT,
+    AES_128_GCM,
+    CHACHA20_POLY1305,
+    NSS_PRE_3127,
+    NSS_3127,
+}
+
+impl EchGrease {
+    pub const fn into_ffi(self) -> wreq::tls::EchGrease {
+        match self {
+            EchGrease::DEFAULT => wreq::tls::EchGrease::Default,
+            EchGrease::AES_128_GCM => wreq::tls::EchGrease::Aead(wreq::tls::EchGreaseAead::AES_128_GCM),
+            EchGrease::CHACHA20_POLY1305 => {
+                wreq::tls::EchGrease::Aead(wreq::tls::EchGreaseAead::CHACHA20_POLY1305)
+            }
+            EchGrease::NSS_PRE_3127 => wreq::tls::EchGrease::NssPre3127,
+            EchGrease::NSS_3127 => wreq::tls::EchGrease::Nss3127,
+        }
+    }
+}
+
+define_enum!(
     /// A TLS extension type.
     const,
     ExtensionType,
@@ -157,6 +193,9 @@ struct Builder {
     /// GREASE prevents protocol ossification by sending unknown extensions.
     enable_ech_grease: Option<bool>,
 
+    /// Explicit ECH GREASE policy when no supported ECH configuration is available.
+    ech_grease: Option<EchGrease>,
+
     /// Controls whether ClientHello extensions should be permuted.
     permute_extensions: Option<bool>,
 
@@ -208,20 +247,17 @@ struct Builder {
     /// Supported TLS extensions, used for extension ordering/permutation.
     extension_permutation: Option<Vec<ExtensionType>>,
 
-    /// Overrides AES hardware acceleration.
-    aes_hw_override: Option<bool>,
-
-    /// Sets whether to preserve the TLS 1.3 cipher list as configured by [`Self::cipher_list`].
-    preserve_tls13_cipher_list: Option<bool>,
-
-    /// Overrides the random AES hardware acceleration.
-    random_aes_hw_override: Option<bool>,
+    /// TLS 1.3 cipher suites in wire preference order.
+    tls13_cipher_list: Option<Vec<Tls13Cipher>>,
 
     /// Whether the `signature_algorithms` extension includes a GREASE value.
     grease_sigalgs_enabled: Option<bool>,
 
     /// Encoded Trust Anchor IDs sent in a TLS 1.3 ClientHello.
     trust_anchors: Option<Vec<u8>>,
+
+    /// Requests TLS 1.3 EncryptedExtensions padding from the server (extension 4832).
+    server_padding: Option<u16>,
 }
 
 /// TLS connection configuration options.
@@ -284,11 +320,15 @@ impl TlsOptions {
                     TlsVersion::into_ffi
                 );
                 apply_option!(set_if_some, builder, params.pre_shared_key, pre_shared_key);
+                if let Some(enabled) = params.enable_ech_grease.take() {
+                    builder = builder.ech_grease(enabled.then_some(wreq::tls::EchGrease::Default));
+                }
                 apply_option!(
-                    set_if_some,
+                    set_if_some_map,
                     builder,
-                    params.enable_ech_grease,
-                    enable_ech_grease
+                    params.ech_grease,
+                    ech_grease,
+                    EchGrease::into_ffi
                 );
                 apply_option!(
                     set_if_some,
@@ -372,22 +412,14 @@ impl TlsOptions {
                         .collect::<Vec<_>>()
                 );
                 apply_option!(
-                    set_if_some,
+                    set_if_some_map,
                     builder,
-                    params.preserve_tls13_cipher_list,
-                    preserve_tls13_cipher_list
-                );
-                apply_option!(
-                    set_if_some,
-                    builder,
-                    params.aes_hw_override,
-                    aes_hw_override
-                );
-                apply_option!(
-                    set_if_some,
-                    builder,
-                    params.random_aes_hw_override,
-                    random_aes_hw_override
+                    params.tls13_cipher_list,
+                    tls13_cipher_list,
+                    |v: Vec<_>| v
+                        .into_iter()
+                        .map(Tls13Cipher::into_ffi)
+                        .collect::<Vec<_>>()
                 );
                 apply_option!(
                     set_if_some,
@@ -396,6 +428,7 @@ impl TlsOptions {
                     grease_sigalgs_enabled
                 );
                 apply_option!(set_if_some, builder, params.trust_anchors, trust_anchors);
+                apply_option!(set_if_some, builder, params.server_padding, server_padding);
             }
 
             Self(builder.build())

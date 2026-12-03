@@ -147,14 +147,8 @@ codegen-units = 1
 incremental = false
 
 [patch.crates-io]
-# Remove once an http3 release includes the connection-wide pseudo-header order, the
-# SETTINGS value checks and RFC 9218 PRIORITY_UPDATE.
-http3 = { git = "https://github.com/0x676e67/http3", rev = "96443870515f1e3e3189771c3442576db18226ed" }
-# Remove once an http2 release includes `Connection::extended_connect_protocol`, ignores
-# content-length on 1xx responses and on 2xx responses to CONNECT, adds the preface PING and
-# its timeout, custom PING payloads, read activity, client GOAWAY,
-# `Builder::headers_priority`, the DATA and header frame caps and one frame per write, keeps
-# reading while control frames or a GOAWAY wait to be written, limits only consecutive empty
-# DATA frames, keeps an error GOAWAY reason when closing on idle, and adds
-# `Connection::has_streams` and `Builder::max_write_buffer_size`.
-http2 = { git = "https://github.com/0x676e67/http2", rev = "3219d38910c22105ea7fc5464696f26589432e9c" }
+http3 = { path = "../http3/http3" }
+http3-datagram = { path = "../http3/http3-datagram" }
+http3-quic = { path = "../http3/http3-quic" }
+http2 = { path = "../http2" }
+quic = { path = "../quic/quic" }

@@ -68,7 +68,28 @@ pub struct StreamId(wreq::http2::StreamId);
 /// determine the relative order in which streams should be processed.
 #[derive(Clone)]
 #[pyclass(frozen, str, from_py_object)]
-pub struct StreamDependency(wreq::http2::StreamDependency);
+pub struct StreamDependency {
+    inner: wreq::http2::StreamDependency,
+    weight: u8,
+    is_exclusive: bool,
+}
+
+impl StreamDependency {
+    fn into_headers_priority(self) -> wreq::http2::HeadersPriority {
+        let dep_id = self.inner.dependency_id();
+        let dep = if dep_id == wreq::http2::StreamId::ZERO.into() {
+            wreq::http2::HeadersDependency::Root
+        } else {
+            wreq::http2::HeadersDependency::Declared(dep_id)
+        };
+        wreq::http2::HeadersPriority::new(dep, self.weight, self.is_exclusive)
+    }
+}
+
+/// The deprecated priority fields of one request's `HEADERS` frame.
+#[derive(Clone)]
+#[pyclass(frozen, str, from_py_object)]
+pub struct HeadersPriority(wreq::http2::HeadersPriority);
 
 /// The PRIORITY frame (type=0x2) specifies the sender-advised priority
 /// of a stream [Section 5.3].  It can be sent in any stream state,
@@ -171,6 +192,9 @@ struct Builder {
     /// The stream dependency for the outgoing HEADERS frame.
     headers_stream_dependency: Option<StreamDependency>,
 
+    /// Default priority fields for outgoing request HEADERS frames.
+    headers_priority: Option<HeadersPriority>,
+
     /// The HTTP/2 pseudo-header field order for outgoing HEADERS frames.
     headers_pseudo_order: Option<PseudoOrder>,
 
@@ -217,15 +241,60 @@ impl StreamDependency {
     #[new]
     #[pyo3(signature = (dependency_id, weight, is_exclusive))]
     fn new(dependency_id: StreamId, weight: u8, is_exclusive: bool) -> Self {
-        Self(wreq::http2::StreamDependency::new(
-            dependency_id.0,
+        Self {
+            inner: wreq::http2::StreamDependency::new(dependency_id.0, weight, is_exclusive),
+            weight,
+            is_exclusive,
+        }
+    }
+}
+
+impl std::fmt::Display for StreamDependency {
+    #[inline]
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(&self.inner, f)
+    }
+}
+
+// ===== impl HeadersPriority =====
+
+#[pymethods]
+impl HeadersPriority {
+    /// Depends on stream 0 (root of the dependency tree).
+    #[staticmethod]
+    #[pyo3(signature = (weight, is_exclusive))]
+    fn root(weight: u8, is_exclusive: bool) -> Self {
+        Self(wreq::http2::HeadersPriority::new(
+            wreq::http2::HeadersDependency::Root,
+            weight,
+            is_exclusive,
+        ))
+    }
+
+    /// Depends on an idle stream declared via `priorities`.
+    #[staticmethod]
+    #[pyo3(signature = (stream_id, weight, is_exclusive))]
+    fn declared(stream_id: StreamId, weight: u8, is_exclusive: bool) -> Self {
+        Self(wreq::http2::HeadersPriority::new(
+            wreq::http2::HeadersDependency::Declared(stream_id.0.into()),
+            weight,
+            is_exclusive,
+        ))
+    }
+
+    /// Depends on the newest open chain request at the same or higher urgency (`0..=7`).
+    #[staticmethod]
+    #[pyo3(signature = (urgency, weight, is_exclusive))]
+    fn chain(urgency: u8, weight: u8, is_exclusive: bool) -> Self {
+        Self(wreq::http2::HeadersPriority::new(
+            wreq::http2::HeadersDependency::Chain { urgency },
             weight,
             is_exclusive,
         ))
     }
 }
 
-impl_print_str!(Display, StreamDependency);
+impl_print_str!(Debug, HeadersPriority);
 
 // ===== impl Priority =====
 
@@ -235,7 +304,7 @@ impl Priority {
     #[new]
     #[pyo3(signature = (stream_id, dependency))]
     fn new(stream_id: StreamId, dependency: StreamDependency) -> Self {
-        Self(wreq::http2::Priority::new(stream_id.0, dependency.0))
+        Self(wreq::http2::Priority::new(stream_id.0, dependency.inner))
     }
 }
 
@@ -387,10 +456,17 @@ impl Http2Options {
                     max_pending_accept_reset_streams
                 );
                 apply_option!(
-                    set_if_some_inner,
+                    set_if_some_map,
                     builder,
                     params.headers_stream_dependency,
-                    headers_stream_dependency
+                    headers_priority,
+                    StreamDependency::into_headers_priority
+                );
+                apply_option!(
+                    set_if_some_inner,
+                    builder,
+                    params.headers_priority,
+                    headers_priority
                 );
                 apply_option!(
                     set_if_some_inner,

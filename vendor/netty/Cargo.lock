@@ -777,7 +777,6 @@ dependencies = [
 [[package]]
 name = "http2"
 version = "0.5.20"
-source = "git+https://github.com/0x676e67/http2?rev=3219d38910c22105ea7fc5464696f26589432e9c#3219d38910c22105ea7fc5464696f26589432e9c"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -796,7 +795,6 @@ dependencies = [
 [[package]]
 name = "http3"
 version = "0.2.0"
-source = "git+https://github.com/0x676e67/http3?rev=96443870515f1e3e3189771c3442576db18226ed#96443870515f1e3e3189771c3442576db18226ed"
 dependencies = [
  "bytes",
  "fastrand",
@@ -811,8 +809,6 @@ dependencies = [
 [[package]]
 name = "http3-datagram"
 version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a2abb6925f94e1daa022400aecabcf6dd9d0b44e57a2bd42151890df6713736"
 dependencies = [
  "bytes",
  "http3",
@@ -821,8 +817,6 @@ dependencies = [
 [[package]]
 name = "http3-quic"
 version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd84b52cab84a955dcc492306bfa204aa1adb6831b80efa20dc02fb3692674e"
 dependencies = [
  "bytes",
  "futures-util",
@@ -1242,8 +1236,6 @@ dependencies = [
 [[package]]
 name = "quic"
 version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51be734d8a47b0bb8e8d2ed548e6315cc0adfd81c143d7a0ba329044ce24c2d2"
 dependencies = [
  "bytes",
  "cfg_aliases",
@@ -1251,22 +1243,20 @@ dependencies = [
  "libc",
  "pin-project-lite",
  "quic-proto",
- "quinn-udp 0.6.2",
+ "quinn-udp 0.6.3",
  "rustc-hash",
  "rustls",
- "socket2 0.6.5",
+ "socket2 0.5.10",
  "thiserror 2.0.18",
  "tokio",
  "tracing",
  "web-time",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
 name = "quic-proto"
 version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61e0d5c0230abd556fb9752626dad24180cbda9cc950ee8d5a538644e2f0baae"
 dependencies = [
  "bytes",
  "getrandom 0.4.3",
@@ -1343,15 +1333,15 @@ dependencies = [
 
 [[package]]
 name = "quinn-udp"
-version = "0.6.2"
+version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ca72c3f2792761ab5fa848490694cbc728c7f659669ed4320c4c79c12150966"
+checksum = "47091c86514c2e11452cb228dee77037334b99d92a23e4c69aa5982261f39247"
 dependencies = [
  "cfg_aliases",
  "libc",
- "socket2 0.6.5",
+ "socket2 0.5.10",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

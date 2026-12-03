@@ -257,11 +257,17 @@ fn get_boringssl_cmake_config(config: &Config) -> cmake::Config {
         // This is required now because newest BoringSSL requires CMake 3.22 which
         // uses the new logic with CMAKE_MSVC_RUNTIME_LIBRARY introduced in CMake 3.15.
         // https://github.com/rust-lang/cmake-rs/pull/30#issuecomment-2969758499
-        if config.target_features.iter().any(|f| f == "crt-static") {
-            boringssl_cmake.define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreaded");
+        let runtime = if config.target_features.iter().any(|f| f == "crt-static") {
+            "MultiThreaded"
         } else {
-            boringssl_cmake.define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreadedDLL");
-        }
+            "MultiThreadedDLL"
+        };
+        boringssl_cmake.define("CMAKE_MSVC_RUNTIME_LIBRARY", runtime);
+        // CMake 4.x 在 Visual Studio 生成器下启用 ASM_NASM 时未定义该变量，补空值避免生成阶段失败。
+        boringssl_cmake.define(
+            format!("CMAKE_ASM_NASM_COMPILE_OPTIONS_MSVC_RUNTIME_LIBRARY_{runtime}"),
+            "",
+        );
     }
 
     if config.host == config.target {

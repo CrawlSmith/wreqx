@@ -86,10 +86,6 @@ uv.lock
 dist
 
 keylog.txt
-*.json
-!/bench/data/**/*.json
-!/bench/data/**/*-stdout.log
-!/bench/data/**/*-stderr.log
 *.csv
 docs/site
 docs/source/benchmark.md

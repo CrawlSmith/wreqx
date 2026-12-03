@@ -37,3 +37,7 @@ unsafe_code = "deny"
 [workspace.lints.clippy]
 all = "warn"
 pedantic = "warn"
+
+[patch.crates-io]
+btls = { path = "../btls/btls" }
+btls-sys = { path = "../btls/btls-sys" }

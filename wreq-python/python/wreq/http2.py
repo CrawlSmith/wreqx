@@ -9,6 +9,7 @@ from typing import ClassVar, Self, TypedDict, NotRequired, Unpack, final
 __all__ = [
     "StreamId",
     "StreamDependency",
+    "HeadersPriority",
     "Priority",
     "Priorities",
     "PseudoId",
@@ -152,6 +153,42 @@ class StreamDependency:
     ) -> None:
         """
         Create a new StreamDependency.
+        """
+        ...
+
+    def __str__(self) -> str:
+        """
+        Return a string representation of the type.
+        """
+        ...
+
+
+@final
+class HeadersPriority:
+    """
+    Default priority fields for outgoing request HEADERS frames.
+    """
+
+    @staticmethod
+    def root(weight: int, is_exclusive: bool) -> "HeadersPriority":
+        """
+        Depends on stream 0 (root of the dependency tree).
+        """
+        ...
+
+    @staticmethod
+    def declared(
+        stream_id: StreamId, weight: int, is_exclusive: bool
+    ) -> "HeadersPriority":
+        """
+        Depends on an idle stream declared via `priorities`.
+        """
+        ...
+
+    @staticmethod
+    def chain(urgency: int, weight: int, is_exclusive: bool) -> "HeadersPriority":
+        """
+        Depends on the newest open chain request at the same or higher urgency (`0..=7`).
         """
         ...
 
@@ -365,6 +402,11 @@ class Params(TypedDict):
     headers_stream_dependency: NotRequired[StreamDependency]
     """
     Stream dependency for outgoing HEADERS.
+    """
+
+    headers_priority: NotRequired[HeadersPriority]
+    """
+    Default priority fields for outgoing request HEADERS frames.
     """
 
     headers_pseudo_order: NotRequired[PseudoOrder]

@@ -35,8 +35,8 @@ use header::{HeaderMap, OrigHeaderMap};
 use http::{Method, StatusCode, Version};
 use http1::Http1Options;
 use http2::{
-    Http2Options, Priorities, Priority, PseudoId, PseudoOrder, SettingId, SettingsOrder,
-    StreamDependency, StreamId,
+    HeadersPriority, Http2Options, Priorities, Priority, PseudoId, PseudoOrder, SettingId,
+    SettingsOrder, StreamDependency, StreamId,
 };
 #[cfg(feature = "mimalloc")]
 use mimalloc as _;
@@ -46,8 +46,8 @@ use runtime::{Runtime, Scheduler};
 #[cfg(feature = "jemalloc")]
 use tikv_jemallocator as _;
 use tls::{
-    AlpnProtocol, AlpsProtocol, CertStore, CertificateCompressionAlgorithm, ExtensionType,
-    Identity, KeyLog, KeyShare, TlsInfo, TlsOptions, TlsVersion,
+    AlpnProtocol, AlpsProtocol, CertStore, CertificateCompressionAlgorithm, EchGrease,
+    ExtensionType, Identity, KeyLog, KeyShare, Tls13Cipher, TlsInfo, TlsOptions, TlsVersion,
 };
 
 #[cfg(all(feature = "jemalloc", feature = "mimalloc"))]
@@ -427,6 +427,7 @@ fn http2_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Http2Options>()?;
     m.add_class::<StreamId>()?;
     m.add_class::<StreamDependency>()?;
+    m.add_class::<HeadersPriority>()?;
     m.add_class::<Priorities>()?;
     m.add_class::<Priority>()?;
     m.add_class::<PseudoId>()?;
@@ -439,6 +440,8 @@ fn http2_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
 #[pymodule(gil_used = false, name = "tls")]
 fn tls_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<TlsVersion>()?;
+    m.add_class::<Tls13Cipher>()?;
+    m.add_class::<EchGrease>()?;
     m.add_class::<Identity>()?;
     m.add_class::<CertStore>()?;
     m.add_class::<KeyLog>()?;

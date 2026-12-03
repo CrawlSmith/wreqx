@@ -10,6 +10,8 @@ from typing import Sequence, NotRequired, TypedDict, Unpack, final
 
 __all__ = [
     "TlsVersion",
+    "Tls13Cipher",
+    "EchGrease",
     "Identity",
     "CertStore",
     "KeyLog",
@@ -86,6 +88,30 @@ class CertificateCompressionAlgorithm(Enum):
     ZLIB = auto()
     BROTLI = auto()
     ZSTD = auto()
+
+
+@final
+class Tls13Cipher(Enum):
+    """
+    A TLS 1.3 cipher suite.
+    """
+
+    AES_128_GCM_SHA256 = auto()
+    AES_256_GCM_SHA384 = auto()
+    CHACHA20_POLY1305_SHA256 = auto()
+
+
+@final
+class EchGrease(Enum):
+    """
+    Policy used to generate an ECH GREASE extension.
+    """
+
+    DEFAULT = auto()
+    AES_128_GCM = auto()
+    CHACHA20_POLY1305 = auto()
+    NSS_PRE_3127 = auto()
+    NSS_3127 = auto()
 
 
 @final
@@ -314,6 +340,11 @@ class Params(TypedDict):
     GREASE prevents protocol ossification by sending unknown extensions.
     """
 
+    ech_grease: NotRequired[EchGrease]
+    """
+    Explicit ECH GREASE policy when no supported ECH configuration is available.
+    """
+
     permute_extensions: NotRequired[bool]
     """
     Controls whether ClientHello extensions should be permuted.
@@ -381,22 +412,12 @@ class Params(TypedDict):
     """
     Cipher suite configuration string.
 
-    Uses BoringSSL's mini-language to select, enable, and prioritize ciphers.
+    Uses BoringSSL's mini-language to select, enable, and prioritize ciphers before TLS 1.3.
     """
 
-    preserve_tls13_cipher_list: NotRequired[bool]
+    tls13_cipher_list: NotRequired[Sequence[Tls13Cipher]]
     """
-    Sets whether to preserve the TLS 1.3 cipher list as configured by cipher_list.
-
-    By default, BoringSSL does not preserve the TLS 1.3 cipher list. When this option is disabled
-    (the default), BoringSSL uses its internal default TLS 1.3 cipher suites in its default order,
-    regardless of what is set via cipher_list.
-
-    When enabled, this option ensures that the TLS 1.3 cipher suites explicitly set via
-    cipher_list are retained in their original order, without being reordered or
-    modified by BoringSSL's internal logic. This is useful for maintaining specific cipher suite
-    priorities for TLS 1.3. Note that if cipher_list does not include any TLS 1.3
-    cipher suites, BoringSSL will still fall back to its default TLS 1.3 cipher suites and order.
+    TLS 1.3 cipher suites in wire preference order.
     """
 
     certificate_compression_algorithms: NotRequired[
@@ -411,16 +432,6 @@ class Params(TypedDict):
     Supported TLS extensions, used for extension ordering/permutation.
     """
 
-    aes_hw_override: NotRequired[bool]
-    """
-    Overrides AES hardware acceleration.
-    """
-
-    random_aes_hw_override: NotRequired[bool]
-    """
-    Overrides the random AES hardware acceleration.
-    """
-
     grease_sigalgs_enabled: NotRequired[bool]
     """
     Whether the `signature_algorithms` extension includes a GREASE value.
@@ -429,6 +440,11 @@ class Params(TypedDict):
     trust_anchors: NotRequired[bytes]
     """
     Encoded Trust Anchor IDs sent in a TLS 1.3 ClientHello.
+    """
+
+    server_padding: NotRequired[int]
+    """
+    Requests TLS 1.3 EncryptedExtensions padding from the server (extension 4832).
     """
 
 
