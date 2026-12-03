@@ -1,8 +1,11 @@
-# WREQ 全栈底层可修改源码工作区
+# WREQX 全栈底层可修改源码工作区
 
-本工作区拉取了 `0x676e67` 生态最新主分支（`2026-12-02`）的完整源码，并将从最底层 **Google BoringSSL C++ 源码** 到 **Rust 协议栈** 再到 **Python FFI 绑定** 的全部依赖链路改为本地 `path` 依赖，支持按层直接修改、重编与验证。
+本工作区拉取了 `0x676e67` 生态最新主分支（`2026-12-02`）的完整源码，并将从最底层 **Google BoringSSL C++ 源码** 到 **Rust 协议栈** 再到 **Python FFI 绑定（`wreqx`）** 的全部依赖链路改为本地 `path` 依赖，支持按层直接修改、重编与验证。
 
-所有组件的上游仓库地址、分支、Exact Commit SHA 与本地改动记录见 [`vendor/sources.json`](vendor/sources.json)。
+- 所有组件的上游仓库地址、分支、Exact Commit SHA 与本地改动记录见 [`vendor/sources.json`](vendor/sources.json)。
+- 开发规范、低冲突 3 条写代码原则与代码验收标准见 [`AGENTS.md`](AGENTS.md)。
+- 底层协议一致性与易用性 4 项增强说明见 [`docs/PROTOCOL_ENHANCEMENTS.md`](docs/PROTOCOL_ENHANCEMENTS.md)。
+- 上游双分支（`upstream` / `main`）同步工具见 [`scripts/sync_upstream.py`](scripts/sync_upstream.py)。
 
 ## 目录架构（从上到下）
 
@@ -36,7 +39,7 @@ d:\TLS\WREQ
 | **HTTP/2 底层 (`http2` / `netty`)** | `SETTINGS` 顺序与值、连接/流窗口增量（如 OkHttp `16MB` vs Chrome `15MB/6MB`）、伪头顺序（Chrome `:m,:a,:s,:p` vs OkHttp `:m,:p,:a,:s`）、连接级与请求级 `HeadersPriority`、HPACK Huffman 编码策略 | `vendor/http2/src/frame/`<br>`vendor/http2/src/hpack/encoder.rs`<br>`vendor/http2/src/ext.rs`<br>`vendor/netty/src/proto/http2.rs`<br>`vendor/netty/src/proto/http2/client.rs` |
 | **HTTP/3 & QUIC 底层 (`http3` / `quic`)** | QUIC Transport Parameters、Initial Packet Padding、HTTP/3 SETTINGS 与伪头顺序（Chrome / Android WebView / Cronet） | `vendor/quic/quic-proto/src/`<br>`vendor/http3/http3/src/`<br>`vendor/netty/src/proto/http3.rs` |
 | **档案预设层 (`wreq-util`)** | Chrome（至 157）、Edge、Firefox、Safari、Opera、OkHttp（3.9 ~ 5）与 Android/iOS/Windows/macOS/Linux 平台 Header 模板（如 Android WebView 的 `X-Requested-With` / `Sec-CH-UA*`） | `wreq-util/src/emulate.rs`<br>`wreq-util/src/emulate/profile/` |
-| **Python FFI 绑定 (`wreq-python`)** | 将底层 `TlsOptions` / `Http2Options` / `HeadersPriority` / `Tls13Cipher` / `EchGrease` / `Profile` 暴露给 Python 同步与异步客户端 | `wreq-python/src/tls.rs`<br>`wreq-python/src/http2.rs`<br>`wreq-python/src/emulate.rs`<br>`wreq-python/python/wreq/` |
+| **Python FFI 绑定 (`wreq-python`)** | 将底层 `TlsOptions` / `Http2Options` / `HeadersPriority` / `Tls13Cipher` / `EchGrease` / `Profile` / `Jar.matches` 暴露给 Python 同步与异步客户端 | `wreq-python/src/tls.rs`<br>`wreq-python/src/http2.rs`<br>`wreq-python/src/cookie.rs`<br>`wreq-python/src/emulate.rs`<br>`wreq-python/python/wreqx/` |
 
 ## 修改最底层 BoringSSL C++ 源码的两种标准方式
 
