@@ -24,7 +24,9 @@
       "version": "0.2.1",
       "upstream_commit": "f7e433b41994e5bcba60cc945eb800372f4ae1f9",
       "local_changes": [
-        "Cargo.toml: 将 [patch.crates-io] 全部改为本地相对路径"
+        "Cargo.toml: 将 [patch.crates-io] 全部改为本地相对路径",
+        "src/emulate/profile/chrome/http2.rs: 为 Chrome 档案默认开启 chromium_request_priority(true)",
+        "src/emulate/h1_downgrade.rs & src/emulate/profile.rs: http2=false 时同步将 TLS ALPN 收窄为 http/1.1、移除 ALPS 并将连接池/TLS Session 分组隔离至 <group>:h1"
       ]
     },
     "wreq-python": {
@@ -34,11 +36,13 @@
       "version": "0.13.0",
       "upstream_commit": "26f4a4bcff62c3fda2e1badaae84261656f1ad8a",
       "local_changes": [
-        "Cargo.toml: 启用 wreq/http2 特性，升级 wreq-util 版本约束至 0.2.1，并将 [patch.crates-io] 全部改为本地相对路径",
-        "src/tls.rs & python/wreq/tls.py: 对齐最新 wreq TLS API，导出 Tls13Cipher、EchGrease、tls13_cipher_list、ech_grease、server_padding，并保留 enable_ech_grease 兼容映射",
-        "src/http2.rs & python/wreq/http2.py: 对齐最新 netty/http2 API，导出 HeadersPriority（root/declared/chain）与 headers_priority，并保留 headers_stream_dependency 兼容映射",
-        "src/emulate.rs & python/wreq/emulation.py: 同步新增 Profile.Chrome157 / Emulation.Chrome157",
-        "src/lib.rs: 注册 Tls13Cipher、EchGrease、HeadersPriority 到对应 Python 子模块"
+        "Cargo.toml & pyproject.toml: 将 Python 包与原生扩展模块重命名为 wreqx，启用 wreq/http2 特性，升级 wreq-util 至 0.2.1，并将 [patch.crates-io] 全部改为本地相对路径",
+        "src/tls.rs & python/wreqx/tls.py: 对齐最新 wreq TLS API，导出 Tls13Cipher、EchGrease、tls13_cipher_list、ech_grease、server_padding，并保留 enable_ech_grease 兼容映射",
+        "src/http2.rs & python/wreqx/http2.py: 对齐最新 netty/http2 API，导出 HeadersPriority（root/declared/chain）、headers_priority、chromium_request_priority，并保留 headers_stream_dependency 兼容映射",
+        "src/cookie.rs & python/wreqx/cookie.py: 导出 RFC 6265 作用域匹配方法 Jar.matches(url)",
+        "src/emulate.rs & python/wreqx/emulation.py: 同步新增 Profile.Chrome157 / Emulation.Chrome157 并更新 http2=False 文档",
+        "src/lib.rs: 注册 Tls13Cipher、EchGrease、HeadersPriority 到对应 Python 子模块",
+        "tests/wreqx_enhancements_test.py: 新增 4 项底层增强的真实环回 TLS/H1/H2 与 Cookie 端到端验收测试"
       ]
     },
     "btls": {
@@ -65,7 +69,8 @@
       "version": "0.2.5",
       "upstream_commit": "c8f9c94a69f31d40e9a22ea39d95e3a61471d948",
       "local_changes": [
-        "Cargo.toml: 将 [patch.crates-io] 中的 http2/http3/http3-datagram/http3-quic/quic 改为本地相对路径"
+        "Cargo.toml: 将 [patch.crates-io] 中的 http2/http3/http3-datagram/http3-quic/quic 改为本地相对路径",
+        "src/proto/http2/chromium_priority.rs & src/proto/http2.rs & src/conn/http2.rs & src/proto/http2/client.rs: 新增 Http2Options::chromium_request_priority 开关及按 Priority/Sec-Fetch-* 自动推导单请求 HeadersPriority 的映射模块"
       ]
     },
     "http2": {
@@ -74,7 +79,9 @@
       "branch": "master",
       "version": "0.5.20",
       "upstream_commit": "ddb99c6db7222b1c3b9c72d1286b22b1dfb32918",
-      "local_changes": []
+      "local_changes": [
+        "src/hpack/literal_policy.rs & src/hpack/encoder.rs & src/frame/headers.rs: 对齐真实 Chromium HPACK 策略，仅在 Huffman 严格缩短长度时压缩，否则回退 7-bit 明文（H=0）"
+      ]
     },
     "chromium-roots": {
       "path": "vendor/chromium-roots",
