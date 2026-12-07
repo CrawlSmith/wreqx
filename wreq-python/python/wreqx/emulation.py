@@ -372,6 +372,7 @@ class Emulation:
         headers: bool = True,
         session_id: str | None = None,
         server_padding: bool | None = None,
+        header_order: bool = False,
     ) -> None:
         """
         创建浏览器/客户端指纹仿真配置。
@@ -383,6 +384,7 @@ class Emulation:
             headers: 是否注入该档案的默认导航请求头。
             session_id: 可选会话标识；同一 `session_id` 锁定固定连接池/TLS 会话分组与合法 Chrome TLS 队列，不同 `session_id` 隔离并确定性分桶。
             server_padding: 可选覆盖 TLS 1.3 `server_padding (4832)` 扩展（`True` 强制发送 `0000` 18 扩展，`False` 强制关闭 17 扩展，`None` 按档案默认或 `session_id` 队列决定）。
+            header_order: 纯请求头排序开关；设为 `True` 时不注入或修改任何头值，仅按对应浏览器档案的标准顺序重排发送时的请求头（适合 `headers=False` 搭配外部指纹库使用）。
         """
         ...
 

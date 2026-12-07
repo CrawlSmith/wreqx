@@ -195,7 +195,8 @@ impl Emulation {
         http2 = true,
         headers = true,
         session_id = None,
-        server_padding = None
+        server_padding = None,
+        header_order = false
     ))]
     fn new(
         profile: Profile,
@@ -204,12 +205,14 @@ impl Emulation {
         headers: bool,
         session_id: Option<String>,
         server_padding: Option<bool>,
+        header_order: bool,
     ) -> Self {
         let emulation = wreq_util::Emulation::builder()
             .profile(profile.into_ffi())
             .platform(platform.into_ffi())
             .http2(http2)
             .headers(headers)
+            .header_order(header_order)
             .session_id_opt(session_id)
             .server_padding_opt(server_padding)
             .build();

@@ -1,5 +1,8 @@
 //! Middleware for decoding
 
+#[path = "decoder_wreqx.rs"]
+mod decoder_wreqx;
+
 use std::task::{Context, Poll};
 
 use http::{
@@ -47,6 +50,7 @@ pub struct DecompressionLayer {
 #[derive(Clone)]
 pub struct Decompression<S> {
     decoder: Option<decompression::Decompression<S>>,
+    accept: AcceptEncoding,
     enabled: bool,
 }
 
@@ -117,6 +121,7 @@ impl<S> Layer<S> for DecompressionLayer {
             .no_zstd();
         Decompression {
             decoder: Some(Decompression::<S>::accept_in_place(decoder, &self.accept)),
+            accept: self.accept.clone(),
             enabled: self.accept.is_enabled(),
         }
     }
@@ -171,16 +176,17 @@ where
     }
 
     fn call(&mut self, mut req: Request<ReqBody>) -> Self::Future {
-        let enabled =
+        let (enabled, active_accept) =
             if let Some(accept_encoding) = RequestConfig::<AcceptEncoding>::get(req.extensions()) {
+                let accept_clone = accept_encoding.clone();
                 if let Some(decoder) = self.decoder.take() {
                     self.decoder
-                        .replace(Decompression::accept_in_place(decoder, accept_encoding));
+                        .replace(Decompression::accept_in_place(decoder, &accept_clone));
                 }
                 debug_assert!(self.decoder.is_some());
-                accept_encoding.is_enabled()
+                (accept_clone.is_enabled(), accept_clone)
             } else {
-                self.enabled
+                (self.enabled, self.accept.clone())
             };
 
         if enabled && req.headers().contains_key(RANGE) {
@@ -191,6 +197,8 @@ where
             // https://fetch.spec.whatwg.org/#http-network-or-cache-fetch
             req.headers_mut()
                 .insert(ACCEPT_ENCODING, HeaderValue::from_static("identity"));
+        } else if enabled {
+            decoder_wreqx::apply_standard_accept_encoding(req.headers_mut(), &active_accept);
         }
 
         self.decoder.as_mut().expect(Self::BUG_MSG).call(req)

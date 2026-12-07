@@ -819,3 +819,102 @@ async def test_chrome_154_to_159_server_padding_and_session_isolation(tmp_path: 
         await server.close()
 
 
+@pytest.mark.asyncio
+async def test_standard_accept_encoding_and_header_order_only(tmp_path: Path) -> None:
+    """
+    验证 `Accept-Encoding` 浏览器标准格式（`gzip, deflate, br, zstd`）以及
+    `Emulation(..., headers=False, header_order=True)` 仅排头序、不篡改/不注入头值的真实 H2 线序行为。
+    """
+    server = LoopbackTlsCaptureServer(tmp_path)
+    await server.start()
+    try:
+        # 1. Chrome157 + headers=False + header_order=True：故意打乱入参顺序，验证线序按 Chrome157 重排且不注入额外头
+        client157 = wreqx.Client(
+            emulation=Emulation(
+                profile=Profile.Chrome157,
+                platform=wreqx.emulation.Platform.Windows,
+                http2=True,
+                headers=False,
+                header_order=True,
+            ),
+            gzip=True,
+            brotli=True,
+            deflate=True,
+            zstd=True,
+            tls_verify=False,
+        )
+        scrambled_headers = {
+            "priority": "u=1, i",
+            "x-custom": "keep-value",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://www.example.com/",
+            "user-agent": "Custom-UA/157",
+            "sec-fetch-site": "same-origin",
+            "accept": "*/*",
+            "sec-ch-ua-platform": '"Windows"',
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua": '"Google Chrome";v="157"',
+        }
+        # 连续发两次请求，验证 orig_headers 模板在多请求复用时均生效
+        for path in ("/order-1", "/order-2"):
+            resp = await client157.get(f"{server.base_url}{path}", headers=scrambled_headers)
+            assert resp.status == 200 and resp.version == Version.HTTP_2
+            await resp.text()
+
+        conn157 = server.connections[-1]
+        assert len(conn157.h2_frames) == 2
+        for frame in conn157.h2_frames:
+            regular_items = [
+                (k, v) for k, v in frame.decoded_headers.items() if not k.startswith(":")
+            ]
+            regular_names = [k for k, _ in regular_items]
+            regular_map = dict(regular_items)
+            assert regular_map["accept-encoding"] == "gzip, deflate, br, zstd"
+            assert regular_map["user-agent"] == "Custom-UA/157"
+            assert regular_map["x-custom"] == "keep-value"
+            assert "upgrade-insecure-requests" not in regular_map, "headers=False 时不得注入默认导航头"
+            assert regular_names == [
+                "sec-ch-ua",
+                "sec-ch-ua-mobile",
+                "sec-ch-ua-platform",
+                "user-agent",
+                "accept",
+                "sec-fetch-site",
+                "referer",
+                "accept-encoding",
+                "accept-language",
+                "priority",
+                "x-custom",
+            ]
+
+        # 2. Chrome156：accept-language 位于 sec-ch-ua-platform 之后、user-agent 之前，且显式 accept-encoding 不被覆盖
+        client156 = wreqx.Client(
+            emulation=Emulation(
+                profile=Profile.Chrome156,
+                platform=wreqx.emulation.Platform.Windows,
+                http2=True,
+                headers=False,
+                header_order=True,
+            ),
+            gzip=True,
+            brotli=True,
+            deflate=True,
+            zstd=True,
+            tls_verify=False,
+        )
+        headers156 = dict(scrambled_headers)
+        headers156["accept-encoding"] = "gzip, br"
+        resp156 = await client156.get(f"{server.base_url}/order-156", headers=headers156)
+        assert resp156.status == 200
+        await resp156.text()
+
+        frame156 = server.connections[-1].h2_frames[-1]
+        names156 = [k for k in frame156.decoded_headers if not k.startswith(":")]
+        assert frame156.decoded_headers["accept-encoding"] == "gzip, br"
+        assert names156.index("sec-ch-ua-platform") < names156.index("accept-language")
+        assert names156.index("accept-language") < names156.index("user-agent")
+    finally:
+        await server.close()
+
+
+

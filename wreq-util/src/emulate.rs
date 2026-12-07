@@ -2,6 +2,7 @@
 mod macros;
 pub mod compress;
 mod h1_downgrade;
+mod header_order;
 pub mod profile;
 
 use profile::{chrome::*, chrome_wreqx::*, firefox::*, okhttp::*, opera::*, safari::*};
@@ -247,6 +248,10 @@ pub struct Emulation {
     #[builder(default = true)]
     headers: bool,
 
+    /// 纯请求头排序开关：为 `true` 时不注入或修改任何头值，仅按对应浏览器档案的标准顺序重排发送时的请求头。
+    #[builder(default = false)]
+    header_order: bool,
+
     /// 可选会话标识：同一 `session_id` 锁定相同的连接池分组与合法 Chrome TLS 队列，不同 `session_id` 隔离并分桶。
     #[builder(default, setter(strip_option(fallback = session_id_opt), into))]
     session_id: Option<String>,
@@ -392,15 +397,17 @@ impl wreq::IntoEmulation for Emulation {
     fn into_emulation(self) -> wreq::Emulation {
         let profile = self.profile;
         let http2 = self.http2;
+        let header_order = self.header_order;
         let session_id = self.session_id.clone();
         let server_padding = self.server_padding;
         let emulation = profile.match_emulation(self);
-        profile::chrome_wreqx::apply_session_scope(
+        let emulation = profile::chrome_wreqx::apply_session_scope(
             profile,
             http2,
             session_id.as_deref(),
             server_padding,
             emulation,
-        )
+        );
+        header_order::apply_header_order(profile, header_order, emulation)
     }
 }
